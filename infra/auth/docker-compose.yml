@@ -1,0 +1,56 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest   # depois fixe a versão
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_HOSTNAME: http://auth.jarvis.localhost
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"   # permite acesso interno via keycloak:8080
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.keycloak.rule=Host(`auth.jarvis.localhost`)
+      - traefik.http.services.keycloak.loadbalancer.server.port=8080
+    networks: [jarvis]
+
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:latest
+    command:
+      - --http-address=0.0.0.0:4180
+      - --provider=keycloak-oidc
+      - --client-id=jarvis
+      - --client-secret=${KC_CLIENT_SECRET}
+      - --cookie-secret=${COOKIE_SECRET}
+      - --cookie-domain=.jarvis.localhost      # um login vale para todos os subdomínios
+      - --cookie-secure=false                  # local é HTTP
+      - --whitelist-domain=.jarvis.localhost
+      - --email-domain=*
+      - --redirect-url=http://oauth.jarvis.localhost/oauth2/callback
+      - --oidc-issuer-url=http://auth.jarvis.localhost/realms/jarvis
+      - --skip-oidc-discovery=true
+      - --login-url=http://auth.jarvis.localhost/realms/jarvis/protocol/openid-connect/auth
+      - --redeem-url=http://keycloak:8080/realms/jarvis/protocol/openid-connect/token
+      - --oidc-jwks-url=http://keycloak:8080/realms/jarvis/protocol/openid-connect/certs
+      - --reverse-proxy=true
+      - --set-xauthrequest=true
+      - --skip-provider-button=true
+      - --upstream=static://202
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.oauth.rule=Host(`oauth.jarvis.localhost`)
+      - traefik.http.services.oauth.loadbalancer.server.port=4180
+      - traefik.http.middlewares.auth.forwardauth.address=http://oauth2-proxy:4180/
+      - traefik.http.middlewares.auth.forwardauth.trustForwardHeader=true
+      - traefik.http.middlewares.auth.forwardauth.authResponseHeaders=X-Auth-Request-User,X-Auth-Request-Email
+    networks: [jarvis]
+
+volumes:
+  keycloak-data:
+
+networks:
+  jarvis:
+    external: true

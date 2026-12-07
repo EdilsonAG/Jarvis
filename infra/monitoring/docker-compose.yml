@@ -1,0 +1,57 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle          # permite recarregar a config sem reiniciar
+    ports:
+      - "127.0.0.1:9090:9090"  
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.prometheus.rule=Host(`prometheus.jarvis.localhost`)
+      - traefik.http.routers.prometheus.middlewares=auth@docker
+      - traefik.http.services.prometheus.loadbalancer.server.port=9090
+    networks: [jarvis]
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks: [jarvis]   # sem Traefik: só o Prometheus acessa
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SERVER_ROOT_URL: http://grafana.jarvis.localhost
+      GF_AUTH_PROXY_ENABLED: "true"                    # confia no login do Keycloak
+      GF_AUTH_PROXY_HEADER_NAME: X-Auth-Request-Email
+      GF_AUTH_PROXY_HEADER_PROPERTY: email
+      GF_AUTH_PROXY_AUTO_SIGN_UP: "true"
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: Admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.grafana.rule=Host(`grafana.jarvis.localhost`)
+      - traefik.http.routers.grafana.middlewares=auth@docker
+      - traefik.http.services.grafana.loadbalancer.server.port=3000
+    networks: [jarvis]
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  jarvis:
+    external: true

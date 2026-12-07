@@ -1,0 +1,7 @@
+{
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": ["mcp__prometheus"],
+    "deny": ["Bash(rm:*)", "Bash(sudo:*)"]
+  }
+}

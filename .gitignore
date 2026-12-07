@@ -1,0 +1,13 @@
+# Segredos
+**/.env
+!**/.env.example
+
+# Build / dependências
+**/target/
+**/node_modules/
+
+# Claude Code (config local)
+.claude/settings.local.json
+
+# Logs
+*.log

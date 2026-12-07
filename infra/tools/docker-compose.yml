@@ -1,0 +1,36 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.portainer.rule=Host(`portainer.jarvis.localhost`)
+      - traefik.http.routers.portainer.middlewares=auth@docker
+      - traefik.http.services.portainer.loadbalancer.server.port=9000
+    networks: [jarvis]
+
+  code-server:
+    image: codercom/code-server:latest
+    command:
+      - --auth=none                  # o login já é feito pelo Keycloak
+      - --bind-addr=0.0.0.0:8080
+      - /home/coder/jarvis           # pasta que abre por padrão
+    volumes:
+      - ../..:/home/coder/jarvis     # a pasta Jarvis inteira do seu PC
+      - code-server-data:/home/coder/.local/share/code-server   # extensões e configurações
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.code.rule=Host(`code.jarvis.localhost`)
+      - traefik.http.routers.code.middlewares=auth@docker
+      - traefik.http.services.code.loadbalancer.server.port=8080
+    networks: [jarvis]
+
+volumes:
+  portainer-data:
+  code-server-data:
+
+networks:
+  jarvis:
+    external: true

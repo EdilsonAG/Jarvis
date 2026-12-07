@@ -1,0 +1,16 @@
+services:
+  agent:
+    build: .
+    environment:
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN}
+    volumes:
+      - ../..:/workspace
+      - claude-home:/home/jarvis/.claude
+    networks: [jarvis]
+
+volumes:
+  claude-home:
+
+networks:
+  jarvis:
+    external: true
