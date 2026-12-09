@@ -50,6 +50,7 @@ services:
 
 volumes:
   keycloak-data:
+    name: auth_keycloak-data
 
 networks:
   jarvis:

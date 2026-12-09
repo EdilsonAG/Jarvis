@@ -1,0 +1,79 @@
+import { useRef, useState } from 'react'
+import { chatService } from '../services/api.ts'
+import type { ChatEvent, Mensagem } from '../types'
+
+export function useChat() {
+  const [mensagens, setMensagens] = useState<Mensagem[]>([])
+  const [carregando, setCarregando] = useState(false)
+  const sessaoId = useRef<string | null>(null)
+  const controle = useRef<AbortController | null>(null)
+
+  function atualizarUltima(alterar: (ultima: Mensagem) => Mensagem) {
+    setMensagens((atuais) => [...atuais.slice(0, -1), alterar(atuais[atuais.length - 1])])
+  }
+
+  function adicionarTexto(texto: string) {
+    atualizarUltima((ultima) => ({
+      ...ultima,
+      texto: ultima.texto ? `${ultima.texto}\n\n${texto}` : texto,
+    }))
+  }
+
+  function tratarEvento(evento: ChatEvent) {
+    if (evento.type === 'system' && evento.subtype === 'init') {
+      sessaoId.current = evento.session_id ?? null
+    }
+
+    if (evento.type === 'assistant') {
+      for (const bloco of evento.message?.content ?? []) {
+        if (bloco.type === 'text' && bloco.text) {
+          adicionarTexto(bloco.text)
+        }
+        if (bloco.type === 'tool_use' && bloco.name && bloco.name !== 'ToolSearch') {
+          const nome = bloco.name.replace(/^mcp__/, '').replace('__', ' → ')
+          atualizarUltima((ultima) => ({ ...ultima, ferramentas: [...ultima.ferramentas, nome] }))
+        }
+      }
+    }
+
+    if (evento.type === 'result' && evento.is_error) {
+      adicionarTexto(`Erro: ${evento.result ?? evento.subtype}`)
+    }
+  }
+
+  async function enviar(pergunta: string) {
+    const atual = new AbortController()
+    controle.current = atual
+
+    setMensagens((atuais) => [
+      ...atuais,
+      { papel: 'user', texto: pergunta, ferramentas: [] },
+      { papel: 'assistant', texto: '', ferramentas: [] },
+    ])
+    setCarregando(true)
+
+    try {
+      await chatService.enviar(
+        { mensagem: pergunta, sessaoId: sessaoId.current },
+        tratarEvento,
+        atual.signal,
+      )
+    } catch (erro) {
+      // Cancelado por "Nova conversa": não há o que mostrar
+      if (!atual.signal.aborted) adicionarTexto((erro as Error).message)
+    } finally {
+      if (controle.current === atual) setCarregando(false)
+    }
+  }
+
+  function novaConversa() {
+    // Interrompe a resposta em andamento para ela não cair na conversa nova
+    controle.current?.abort()
+    controle.current = null
+    sessaoId.current = null
+    setMensagens([])
+    setCarregando(false)
+  }
+
+  return { mensagens, carregando, enviar, novaConversa }
+}

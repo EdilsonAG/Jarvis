@@ -1,0 +1,44 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0f1115;
+  color: #e6e6e6;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: #7da0ff;
+}
+
+button,
+input {
+  font: inherit;
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+button {
+  border: none;
+  background: #2b5cff;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input {
+  border: 1px solid #333947;
+  background: #1a1d24;
+  color: inherit;
+}

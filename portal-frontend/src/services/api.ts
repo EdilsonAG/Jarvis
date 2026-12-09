@@ -1,0 +1,61 @@
+import type { ChatEvent, PerguntaRequest } from '../types'
+
+const BASE_URL = import.meta.env.VITE_API_URL ?? ''
+
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    credentials: 'include',
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+  })
+  if (!res.ok) throw new Error(`Erro ${res.status}`)
+
+  const texto = await res.text()
+  return (texto ? JSON.parse(texto) : undefined) as T
+}
+
+async function stream(
+  path: string,
+  body: unknown,
+  onEvent: (evento: ChatEvent) => void,
+  signal?: AbortSignal,
+) {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
+  if (!res.ok) throw new Error(`Erro ${res.status}`)
+
+  const reader = res.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    // Um pedaço da rede pode cortar um evento no meio: o último trecho
+    // (ainda incompleto) fica no buffer até chegar o resto.
+    buffer += decoder.decode(value, { stream: true })
+    const eventos = buffer.split('\n\n')
+    buffer = eventos.pop()!
+
+    for (const evento of eventos) {
+      const dados = evento
+        .split('\n')
+        .filter((linha) => linha.startsWith('data:'))
+        .map((linha) => linha.slice('data:'.length))
+        .join('\n')
+      if (dados) onEvent(JSON.parse(dados))
+    }
+  }
+}
+
+export const chatService = {
+  enviar(body: PerguntaRequest, onEvent: (evento: ChatEvent) => void, signal?: AbortSignal) {
+    return stream('/api/chat', body, onEvent, signal)
+  },
+}

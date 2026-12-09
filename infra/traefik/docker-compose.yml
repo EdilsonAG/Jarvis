@@ -15,6 +15,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.dashboard.rule=Host(`traefik.jarvis.localhost`)
       - traefik.http.routers.dashboard.service=api@internal
+      - traefik.http.routers.dashboard.middlewares=auth@docker
     networks: [jarvis]
 
   whoami:
@@ -23,7 +24,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.whoami.rule=Host(`whoami.jarvis.localhost`)
       - traefik.http.routers.whoami.middlewares=auth@docker
-      - traefik.http.routers.dashboard.middlewares=auth@docker
+      
     networks: [jarvis]
 
 networks:

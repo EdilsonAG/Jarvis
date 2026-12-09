@@ -29,7 +29,9 @@ services:
 
 volumes:
   portainer-data:
+    name: tools_portainer-data
   code-server-data:
+    name: tools_code-server-data
 
 networks:
   jarvis:

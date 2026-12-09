@@ -1,0 +1,6 @@
+include:
+  - path: traefik/docker-compose.yml
+  - path: auth/docker-compose.yml
+    env_file: auth/.env
+  - path: monitoring/docker-compose.yml
+  - path: tools/docker-compose.yml
