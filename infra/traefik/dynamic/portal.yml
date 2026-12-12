@@ -1,0 +1,20 @@
+http:
+  routers:
+    portal-api:
+      rule: Host(`jarvis.localhost`) && PathPrefix(`/api`)
+      middlewares: [auth@docker]
+      service: portal-api
+    portal-web:
+      rule: Host(`jarvis.localhost`)
+      middlewares: [auth@docker]
+      service: portal-web
+
+  services:
+    portal-api:
+      loadBalancer:
+        servers:
+          - url: http://host.docker.internal:8081
+    portal-web:
+      loadBalancer:
+        servers:
+          - url: http://host.docker.internal:5173

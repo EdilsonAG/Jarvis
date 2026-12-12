@@ -39,6 +39,7 @@ services:
       - --set-xauthrequest=true
       - --skip-provider-button=true
       - --upstream=static://202
+      - --whitelist-domain=jarvis.localhost
     labels:
       - traefik.enable=true
       - traefik.http.routers.oauth.rule=Host(`oauth.jarvis.localhost`)
