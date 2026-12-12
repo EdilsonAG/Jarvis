@@ -9,6 +9,7 @@ Você só pode alterar arquivos dentro de src/ e public/ desta pasta.
 - Tipos em src/types, lógica com estado em src/hooks, telas em src/pages, peças em src/components.
 - Métricas: consulte o Prometheus via /prometheus/api/v1/query.
 - Use o MCP prometheus para descobrir métricas e labels reais antes de escrever as queries.
+- Diagramas e mapas: use @xyflow/react (já instalado).
 
 ## Regras
 - Não quebre o chat (pages/Chat.tsx, hooks/useChat.ts): ele é usado para falar com você.

@@ -1,4 +1,4 @@
-import type { ChatEvent, PerguntaRequest } from '../types'
+import type { ChatEvent, PerguntaRequest, RespostaPrometheus } from '../types'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -52,6 +52,12 @@ async function stream(
       if (dados) onEvent(JSON.parse(dados))
     }
   }
+}
+
+export const prometheusService = {
+  consultar(promql: string) {
+    return request<RespostaPrometheus>(`/prometheus/api/v1/query?query=${encodeURIComponent(promql)}`)
+  },
 }
 
 export const chatService = {

@@ -1,0 +1,87 @@
+.mapa {
+  position: relative;
+  height: calc(100vh - var(--altura-navegacao));
+}
+
+.mapa-aviso {
+  text-align: center;
+}
+
+.mapa-erro {
+  color: #f85149;
+}
+
+.no-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px 12px;
+  height: 100%;
+  padding: 8px 12px;
+  border: 1px dashed #4a5163;
+  border-radius: 8px;
+}
+
+.no-grupo.servidor {
+  border: 2px solid #333947;
+  background: #1a1d2480;
+}
+
+.no-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 4px 10px;
+  border: 2px solid;
+  border-radius: 8px;
+  background: #1a1d24;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.no-container strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.no-container.normal { border-color: #3fb950; }
+.no-container.alerta { border-color: #d29922; }
+.no-container.critico { border-color: #f85149; }
+
+.painel-container {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  width: min(320px, 100%);
+  padding: 16px;
+  overflow-y: auto;
+  border-left: 1px solid #2a2d35;
+  background: #1a1d24;
+}
+
+.painel-container header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.painel-container h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.painel-container dt {
+  margin-top: 12px;
+  color: #8b93a3;
+}
+
+.painel-container dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

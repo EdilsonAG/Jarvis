@@ -1,0 +1,83 @@
+.servidores {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 16px;
+}
+
+.servidores-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #8b93a3;
+}
+
+.servidores-topo h1 {
+  color: #e6e6e6;
+}
+
+.servidores-erro {
+  color: #f85149;
+}
+
+.servidores-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.card-servidor {
+  padding: 16px;
+  border: 1px solid #2a2d35;
+  border-radius: 8px;
+  background: #1a1d24;
+}
+
+.card-servidor header,
+.barra-rotulo,
+.uptime {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-servidor h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #0f1115;
+}
+
+.status.online { background: #3fb950; }
+.status.offline { background: #f85149; }
+
+.barra-uso {
+  margin-top: 12px;
+}
+
+.barra-trilho {
+  height: 8px;
+  border-radius: 4px;
+  background: #2a2d35;
+  overflow: hidden;
+}
+
+.barra-preenchida {
+  height: 100%;
+}
+
+.barra-preenchida.normal { background: #3fb950; }
+.barra-preenchida.alerta { background: #d29922; }
+.barra-preenchida.critico { background: #f85149; }
+
+.uptime {
+  margin: 12px 0 0;
+}
