@@ -1,6 +1,7 @@
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:latest   # depois fixe a versão
+    restart: unless-stopped
     command: start-dev
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -19,6 +20,7 @@ services:
 
   oauth2-proxy:
     image: quay.io/oauth2-proxy/oauth2-proxy:latest
+    restart: unless-stopped
     command:
       - --http-address=0.0.0.0:4180
       - --provider=keycloak-oidc
@@ -28,6 +30,7 @@ services:
       - --cookie-domain=.jarvis.localhost      # um login vale para todos os subdomínios
       - --cookie-secure=false                  # local é HTTP
       - --whitelist-domain=.jarvis.localhost
+      - --whitelist-domain=jarvis.localhost
       - --email-domain=*
       - --redirect-url=http://oauth.jarvis.localhost/oauth2/callback
       - --oidc-issuer-url=http://auth.jarvis.localhost/realms/jarvis
@@ -39,8 +42,8 @@ services:
       - --set-xauthrequest=true
       - --skip-provider-button=true
       - --upstream=static://202
-      - --whitelist-domain=jarvis.localhost
     labels:
+      - jarvis.depende=keycloak
       - traefik.enable=true
       - traefik.http.routers.oauth.rule=Host(`oauth.jarvis.localhost`)
       - traefik.http.services.oauth.loadbalancer.server.port=4180

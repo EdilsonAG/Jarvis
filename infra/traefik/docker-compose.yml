@@ -1,24 +1,26 @@
 services:
   traefik:
     image: traefik:v3
+    restart: unless-stopped
+    depends_on:
+      - oauth2-proxy
     command:
       - --api.dashboard=true
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=jarvis
       - --entrypoints.web.address=:80
-
       - --providers.file.directory=/etc/traefik/dynamic
-      - --providers.file.watch=true   
+      - --providers.file.watch=true
     ports:
       - "80:80"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./dynamic:/etc/traefik/dynamic:ro
     extra_hosts:
-      - host.docker.internal:host-gateway   # necessário no Linux (servidor); no Windows já existe  
+      - host.docker.internal:host-gateway   # necessário no Linux; no Windows já existe
     labels:
+      - jarvis.depende=oauth2-proxy
       - traefik.enable=true
       - traefik.http.routers.dashboard.rule=Host(`traefik.jarvis.localhost`)
       - traefik.http.routers.dashboard.service=api@internal
@@ -27,13 +29,13 @@ services:
 
   whoami:
     image: traefik/whoami
+    restart: unless-stopped
     labels:
       - traefik.enable=true
       - traefik.http.routers.whoami.rule=Host(`whoami.jarvis.localhost`)
       - traefik.http.routers.whoami.middlewares=auth@docker
-      
     networks: [jarvis]
 
 networks:
   jarvis:
-    name: jarvis
+    external: true
