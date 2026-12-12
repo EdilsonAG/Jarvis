@@ -1,62 +1,156 @@
 .mapa {
   position: relative;
-  height: calc(100vh - var(--altura-navegacao));
+  height: calc(100dvh - var(--altura-navegacao));
 }
 
 .mapa-aviso {
+  margin: 0;
+  padding: var(--espaco-5);
   text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* Cores do React Flow */
+.mapa .react-flow {
+  --xy-background-color: var(--cor-fundo);
+  --xy-edge-stroke: var(--cor-borda-forte);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--cor-destaque);
+  --xy-handle-background-color: var(--cor-borda-forte);
+  --xy-handle-border-color: var(--cor-superficie);
+  --xy-controls-button-background-color: var(--cor-superficie);
+  --xy-controls-button-background-color-hover: var(--cor-superficie-alta);
+  --xy-controls-button-color: var(--cor-texto);
+  --xy-controls-button-color-hover: var(--cor-texto);
+  --xy-controls-button-border-color: var(--cor-borda);
+  --xy-attribution-background-color: transparent;
+}
+
+.mapa .react-flow__edge-path {
+  stroke-linecap: round;
+}
+
+.mapa .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  box-shadow: var(--sombra);
+}
+
+/* Desfaz o arredondamento e o padding do estilo global de botão */
+.mapa .react-flow__controls-button {
+  padding: var(--espaco-1);
+  border-radius: 0;
 }
 
 .mapa-status {
-  padding: 4px 12px;
-  border: 1px solid #2a2d35;
-  border-radius: 8px;
-  background: #1a1d24;
+  padding: var(--espaco-1) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-total);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra);
+  font-size: var(--texto-p);
+  color: var(--cor-texto-suave);
   white-space: nowrap;
 }
 
 .mapa-erro {
-  color: #f85149;
+  color: var(--cor-erro);
 }
 
 .no-grupo {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 4px 12px;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-3);
   height: 100%;
-  padding: 8px 12px;
-  border: 1px dashed #4a5163;
-  border-radius: 8px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g);
+  background: var(--cor-grupo);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.no-grupo strong {
+  color: var(--cor-texto);
+  font-size: var(--texto-m);
+  font-weight: 600;
 }
 
 .no-grupo.servidor {
-  border: 2px solid #333947;
-  background: #1a1d2480;
+  border-color: var(--cor-borda-forte);
 }
 
+.no-grupo.servidor strong {
+  font-size: var(--texto-g);
+}
+
+.no-grupo strong.online::before,
+.no-grupo strong.offline::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--espaco-2);
+  border-radius: var(--raio-total);
+  background: var(--cor-ok);
+}
+
+.no-grupo strong.offline::before {
+  background: var(--cor-erro);
+}
+
+/* A altura do nó é fixa no layoutMapa: as quatro linhas precisam caber nela */
 .no-container {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   height: 100%;
-  padding: 4px 10px;
-  border: 2px solid;
-  border-radius: 8px;
-  background: #1a1d24;
-  font-size: 0.75rem;
+  padding: var(--espaco-1) var(--espaco-3);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie-alta);
+  box-shadow: var(--sombra);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
   line-height: 1.35;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
 .no-container strong {
   overflow: hidden;
+  color: var(--cor-texto);
+  font-size: var(--texto-m);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.no-container.normal { border-color: #3fb950; }
-.no-container.alerta { border-color: #d29922; }
-.no-container.critico { border-color: #f85149; }
+.no-container-status {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/* O ponto e a borda usam a cor do nível */
+.no-container-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: var(--raio-total);
+  background: var(--cor-nivel);
+}
+
+.no-container.normal { --cor-nivel: var(--cor-ok); }
+.no-container.alerta { --cor-nivel: var(--cor-alerta); border-color: var(--cor-alerta); }
+.no-container.critico { --cor-nivel: var(--cor-erro); border-color: var(--cor-erro); }
+
+.mapa .react-flow__node.selected .no-container {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
 
 .painel-container {
   position: absolute;
@@ -65,28 +159,29 @@
   bottom: 0;
   z-index: 10;
   width: min(320px, 100%);
-  padding: 16px;
+  padding: var(--espaco-5);
   overflow-y: auto;
-  border-left: 1px solid #2a2d35;
-  background: #1a1d24;
+  border-left: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra);
 }
 
 .painel-container header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--espaco-2);
 }
 
 .painel-container h2 {
   margin: 0;
-  font-size: 1.1rem;
   overflow-wrap: anywhere;
 }
 
 .painel-container dt {
-  margin-top: 12px;
-  color: #8b93a3;
+  margin-top: var(--espaco-4);
+  font-size: var(--texto-p);
+  color: var(--cor-texto-suave);
 }
 
 .painel-container dd {

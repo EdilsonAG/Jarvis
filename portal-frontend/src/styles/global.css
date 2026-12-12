@@ -1,19 +1,51 @@
 :root {
-  color-scheme: dark;
-  --altura-navegacao: 52px;
-}
+  color-scheme: light;
 
-.navegacao {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  height: var(--altura-navegacao);
-  border-bottom: 1px solid #2a2d35;
-}
+  /* Cores */
+  --cor-fundo: #f7f8f9;
+  --cor-superficie: #ffffff;
+  --cor-superficie-alta: #f1f3f5;
+  --cor-grupo: #1f293708;
+  --cor-borda: #e5e7eb;
+  --cor-borda-forte: #d1d5db;
+  --cor-texto: #1f2937;
+  --cor-texto-suave: #5f6877;
+  --cor-destaque: #22a06b;
+  --cor-destaque-hover: #1b8459;
+  --cor-destaque-fundo: #e8f5ee;
+  --cor-sobre-destaque: #fff;
+  --cor-ok: #15803d;
+  --cor-ok-fundo: #15803d14;
+  --cor-alerta: #a16207;
+  --cor-erro: #c62828;
+  --cor-erro-fundo: #c6282814;
 
-.navegacao button:not(.ativa) {
-  background: transparent;
+  /* Espaçamentos */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+
+  /* Raios e sombra */
+  --raio-p: 6px;
+  --raio-m: 8px;
+  --raio-g: 12px;
+  --raio-total: 999px;
+  --sombra: 0 1px 2px #1f29370a, 0 2px 8px #1f29370a;
+
+  /* Fontes */
+  --fonte: Inter, 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --texto-p: 0.75rem;
+  --texto-m: 0.875rem;
+  --texto-g: 1rem;
+  --texto-titulo: 1.375rem;
+
+  /* Navegação: no celular a largura zera e a altura passa a valer */
+  --largura-barra: var(--largura-barra-escolhida, 260px);
+  --altura-navegacao: 0px;
 }
 
 * {
@@ -22,37 +54,286 @@
 
 body {
   margin: 0;
-  background: #0f1115;
-  color: #e6e6e6;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+  font-size: var(--texto-m);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  padding-left: var(--largura-barra);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--texto-titulo);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--texto-g);
+  font-weight: 600;
 }
 
 a {
-  color: #7da0ff;
+  color: var(--cor-destaque-hover);
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
-  border-radius: 8px;
-  padding: 8px 16px;
+  border-radius: var(--raio-m);
+  padding: var(--espaco-2) var(--espaco-4);
+}
+
+input,
+select {
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  color: inherit;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--cor-borda-forte);
 }
 
 button {
-  border: none;
-  background: #2b5cff;
-  color: #fff;
+  border: 1px solid transparent;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 500;
   cursor: pointer;
 }
 
-button:disabled {
+button:hover:not(:disabled) {
+  background: var(--cor-destaque-hover);
+}
+
+button.secundario {
+  border-color: var(--cor-borda);
+  background: var(--cor-superficie-alta);
+  color: var(--cor-texto);
+}
+
+button.secundario:hover:not(:disabled) {
+  border-color: var(--cor-borda-forte);
+  background: var(--cor-superficie-alta);
+}
+
+button:disabled,
+select:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-input {
-  border: 1px solid #333947;
-  background: #1a1d24;
-  color: inherit;
+:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 1px;
+}
+
+/* Barra lateral */
+.barra-lateral {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  width: var(--largura-barra);
+  padding: var(--espaco-3);
+  border-right: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+}
+
+.barra-lateral-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.barra-lateral-marca {
+  padding: 0 var(--espaco-3);
+  font-size: var(--texto-g);
+  font-weight: 700;
+}
+
+.barra-lateral .barra-lateral-recolher {
+  display: flex;
+  padding: var(--espaco-1);
+  background: transparent;
+  color: var(--cor-texto-suave);
+}
+
+.barra-lateral .barra-lateral-recolher:hover {
+  background: var(--cor-superficie-alta);
+  color: var(--cor-texto);
+}
+
+.barra-lateral nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 32px;
+  overflow-y: auto;
+}
+
+.barra-lateral nav.ajustavel {
+  height: var(--altura-menu, auto);
+}
+
+.barra-lateral nav button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-1) var(--espaco-3);
+  outline-offset: -2px; /* o menu corta o que passa da borda */
+  background: transparent;
+  color: var(--cor-texto-suave);
+  text-align: left;
+}
+
+.barra-lateral nav button:hover:not(:disabled) {
+  background: var(--cor-superficie-alta);
+  color: var(--cor-texto);
+}
+
+.barra-lateral nav button.ativa {
+  background: var(--cor-destaque-fundo);
+  color: var(--cor-texto);
+}
+
+.barra-lateral svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.barra-lateral .ativa svg {
+  color: var(--cor-destaque-hover);
+}
+
+/* display só quando visível, para não anular o atributo hidden */
+.barra-lateral-historico:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 150px; /* a divisória não pode esmagar o histórico */
+}
+
+.barra-lateral-divisoria {
+  flex-shrink: 0;
+  height: 7px;
+  /* linha de 1px no meio de uma área maior, mais fácil de agarrar */
+  background: linear-gradient(var(--cor-borda), var(--cor-borda)) center / 100% 1px no-repeat;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.barra-lateral-divisoria:hover,
+.barra-lateral-divisoria:active {
+  background-color: var(--cor-destaque);
+}
+
+.barra-lateral-alca {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.barra-lateral-alca:hover,
+.barra-lateral-alca:active {
+  background: var(--cor-destaque);
+}
+
+/* Menu recolhido: só ícones, em uma linha, para liberar altura */
+@media (min-width: 721px) {
+  .barra-lateral.recolhida nav {
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: space-between;
+    height: auto;
+  }
+
+  .barra-lateral.recolhida nav button {
+    padding: var(--espaco-2) var(--espaco-3);
+  }
+
+  .barra-lateral.recolhida nav span {
+    display: none;
+  }
+
+  .barra-lateral.recolhida .barra-lateral-divisoria {
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --largura-barra: 0px;
+    --altura-navegacao: 56px;
+  }
+
+  #root {
+    padding-top: var(--altura-navegacao);
+  }
+
+  .barra-lateral {
+    right: 0;
+    bottom: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    width: auto;
+    height: var(--altura-navegacao);
+    padding: 0 var(--espaco-2);
+    border-right: none;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .barra-lateral-marca {
+    padding: 0 var(--espaco-2);
+  }
+
+  .barra-lateral nav,
+  .barra-lateral nav.ajustavel {
+    flex-direction: row;
+    height: auto;
+  }
+
+  .barra-lateral nav button {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--espaco-1) var(--espaco-2);
+    font-size: var(--texto-p);
+  }
+
+  /* No celular o histórico abre em tela cheia pelo botão do Chat */
+  .barra-lateral-historico:not([hidden]) {
+    display: contents;
+  }
+
+  .barra-lateral .barra-lateral-recolher,
+  .barra-lateral-divisoria,
+  .barra-lateral-alca {
+    display: none;
+  }
+
+  /* 16px evita o zoom automático do iOS ao focar o campo */
+  input,
+  select {
+    font-size: var(--texto-g);
+  }
 }

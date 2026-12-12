@@ -22,7 +22,9 @@ function PainelContainer({ container, aoFechar }: Props) {
     <aside className="painel-container">
       <header>
         <h2>{container.servico}</h2>
-        <button onClick={aoFechar}>Fechar</button>
+        <button className="secundario" onClick={aoFechar}>
+          Fechar
+        </button>
       </header>
       <dl>
         {detalhes.map(([rotulo, valor]) => (

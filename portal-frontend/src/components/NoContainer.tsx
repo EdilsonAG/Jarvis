@@ -13,7 +13,7 @@ function NoContainer({ data }: NodeProps<NoContainerMapa>) {
     <div className={`no-container ${corBorda(data)}`}>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <strong title={data.servico}>{data.servico}</strong>
-      <span>{data.online ? 'online' : 'offline'}</span>
+      <span className="no-container-status">{data.online ? 'online' : 'offline'}</span>
       <span>CPU: {data.cpu === null ? 'sem dados' : `${data.cpu.toFixed(1)}%`}</span>
       <span>Mem: {data.memoriaMb === null ? 'sem dados' : `${data.memoriaMb.toFixed(0)} MB`}</span>
       <Handle type="source" position={Position.Right} isConnectable={false} />

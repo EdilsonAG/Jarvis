@@ -1,34 +1,30 @@
 import { useState } from 'react'
+import BarraLateral from './components/BarraLateral.tsx'
+import type { Pagina } from './types'
 import Chat from './pages/Chat.tsx'
 import Servidores from './pages/Servidores.tsx'
 import Mapa from './pages/Mapa.tsx'
+import Apps from './pages/Apps.tsx'
 
 function App() {
-  const [pagina, setPagina] = useState<'chat' | 'servidores' | 'mapa'>('chat')
+  const [pagina, setPagina] = useState<Pagina>('chat')
+  const [espacoHistorico, setEspacoHistorico] = useState<HTMLElement | null>(null)
 
   return (
     <>
-      <nav className="navegacao">
-        <button className={pagina === 'chat' ? 'ativa' : ''} onClick={() => setPagina('chat')}>
-          Chat
-        </button>
-        <button
-          className={pagina === 'servidores' ? 'ativa' : ''}
-          onClick={() => setPagina('servidores')}
-        >
-          Servidores
-        </button>
-        <button className={pagina === 'mapa' ? 'ativa' : ''} onClick={() => setPagina('mapa')}>
-          Mapa
-        </button>
-      </nav>
+      <BarraLateral
+        pagina={pagina}
+        aoMudar={setPagina}
+        aoCriarEspacoHistorico={setEspacoHistorico}
+      />
 
       {/* O Chat só é escondido, para não perder a conversa */}
       <div hidden={pagina !== 'chat'}>
-        <Chat />
+        <Chat espacoHistorico={espacoHistorico} />
       </div>
       {pagina === 'servidores' && <Servidores />}
       {pagina === 'mapa' && <Mapa />}
+      {pagina === 'apps' && <Apps />}
     </>
   )
 }

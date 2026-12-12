@@ -1,13 +1,21 @@
 import { useRef, useState } from 'react'
-import { chatService } from '../services/api.ts'
+import { chatService, sessaoService } from '../services/api.ts'
 import type { ChatEvent, Mensagem, Modo } from '../types'
 
 export function useChat() {
   const [mensagens, setMensagens] = useState<Mensagem[]>([])
   const [carregando, setCarregando] = useState(false)
   const [modo, setModo] = useState<Modo>('monitor')
+  const [abrindo, setAbrindo] = useState(false)
+  // A ref é usada no envio; o estado serve para destacar a conversa no histórico
   const sessaoId = useRef<string | null>(null)
+  const [sessaoAtiva, setSessaoAtiva] = useState<string | null>(null)
   const controle = useRef<AbortController | null>(null)
+
+  function definirSessao(id: string | null) {
+    sessaoId.current = id
+    setSessaoAtiva(id)
+  }
 
   function atualizarUltima(alterar: (ultima: Mensagem) => Mensagem) {
     setMensagens((atuais) => [...atuais.slice(0, -1), alterar(atuais[atuais.length - 1])])
@@ -26,7 +34,7 @@ export function useChat() {
 
   function tratarEvento(evento: ChatEvent) {
     if (evento.type === 'system' && evento.subtype === 'init') {
-      sessaoId.current = evento.session_id ?? null
+      definirSessao(evento.session_id ?? null)
     }
 
     if (evento.type === 'assistant') {
@@ -81,9 +89,31 @@ export function useChat() {
     // Interrompe a resposta em andamento para ela não cair na conversa nova
     controle.current?.abort()
     controle.current = null
-    sessaoId.current = null
+    definirSessao(null)
     setMensagens([])
     setCarregando(false)
+    setAbrindo(false)
+  }
+
+  async function carregarConversa(id: string) {
+    novaConversa()
+    const atual = new AbortController()
+    controle.current = atual
+    definirSessao(id)
+    setAbrindo(true)
+
+    try {
+      const salvas = await sessaoService.mensagens(id, modo)
+      // Outra conversa foi escolhida enquanto esta carregava
+      if (controle.current !== atual) return
+      setMensagens(salvas.map((mensagem) => ({ ...mensagem, ferramentas: [] })))
+    } catch (erro) {
+      if (controle.current !== atual) return
+      definirSessao(null)
+      const texto = `Não foi possível abrir a conversa: ${(erro as Error).message}`
+      setMensagens([{ papel: 'assistant', texto, ferramentas: [] }])
+    }
+    setAbrindo(false)
   }
 
   // Sessões ficam salvas por pasta: trocar de modo exige conversa nova
@@ -92,5 +122,15 @@ export function useChat() {
     novaConversa()
   }
 
-  return { mensagens, carregando, enviar, novaConversa, modo, trocarModo }
+  return {
+    mensagens,
+    carregando,
+    enviar,
+    novaConversa,
+    modo,
+    trocarModo,
+    sessaoAtiva,
+    abrindo,
+    carregarConversa,
+  }
 }

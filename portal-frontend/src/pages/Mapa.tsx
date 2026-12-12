@@ -39,7 +39,7 @@ function Mapa() {
           onPaneClick={() => setSelecionado(null)}
           nodesConnectable={false}
           deleteKeyCode={null}
-          forceColorMode="dark"
+          forceColorMode="light"
           minZoom={0.2}
           fitView
         >

@@ -10,7 +10,7 @@ function NoGrupo({ data }: NodeProps<NoGrupoMapa>) {
 
   return (
     <div className={servidor ? 'no-grupo servidor' : 'no-grupo'}>
-      <strong>{titulo}</strong>
+      <strong className={servidor && (servidor.online ? 'online' : 'offline')}>{titulo}</strong>
       {servidor && (
         <span>
           {servidor.online ? '' : 'offline · '}

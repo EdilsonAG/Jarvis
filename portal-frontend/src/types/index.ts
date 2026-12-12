@@ -2,12 +2,22 @@ import type { Node } from '@xyflow/react'
 
 export type Papel = 'user' | 'assistant'
 export type Modo = 'monitor' | 'forja' | 'portal'
+export type Pagina = 'chat' | 'servidores' | 'mapa' | 'apps'
 
 export interface Mensagem {
   papel: Papel
   texto: string
   ferramentas: string[]
 }
+
+// Conversa salva, como aparece no histórico
+export interface Sessao {
+  id: string
+  titulo: string
+  atualizadaEm: string
+}
+
+export type MensagemSalva = Pick<Mensagem, 'papel' | 'texto'>
 
 export interface PerguntaRequest {
   mensagem: string
@@ -58,6 +68,15 @@ export interface Container {
   dependencias: string[]
   online: boolean
   segundosSemSinal: number
+  cpu: number | null
+  memoriaMb: number | null
+}
+
+// Uma stack criada pela Forja, com o uso somado dos containers
+export interface App {
+  nome: string
+  online: boolean
+  containers: number
   cpu: number | null
   memoriaMb: number | null
 }

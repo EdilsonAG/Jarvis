@@ -1,4 +1,11 @@
-import type { ChatEvent, PerguntaRequest, RespostaPrometheus } from '../types'
+import type {
+  ChatEvent,
+  MensagemSalva,
+  Modo,
+  PerguntaRequest,
+  RespostaPrometheus,
+  Sessao,
+} from '../types'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -57,6 +64,15 @@ async function stream(
 export const prometheusService = {
   consultar(promql: string) {
     return request<RespostaPrometheus>(`/prometheus/api/v1/query?query=${encodeURIComponent(promql)}`)
+  },
+}
+
+export const sessaoService = {
+  listar(modo: Modo) {
+    return request<Sessao[]>(`/api/sessoes?modo=${modo}`)
+  },
+  mensagens(id: string, modo: Modo) {
+    return request<MensagemSalva[]>(`/api/sessoes/${encodeURIComponent(id)}?modo=${modo}`)
   },
 }
 
