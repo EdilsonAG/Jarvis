@@ -5,11 +5,16 @@ import { useChat } from '../hooks/useChat.ts'
 import './Chat.css'
 
 function Chat() {
-  const { mensagens, carregando, enviar, novaConversa } = useChat()
+  const { mensagens, carregando, enviar, novaConversa, modo, trocarModo } = useChat()
 
   return (
     <div className="chat">
-      <ChatHeader novaConversa={novaConversa} />
+      <ChatHeader
+        novaConversa={novaConversa}
+        modo={modo}
+        trocarModo={trocarModo}
+        carregando={carregando}
+      />
       <MessageList mensagens={mensagens} carregando={carregando} />
       <Composer carregando={carregando} enviar={enviar} />
     </div>

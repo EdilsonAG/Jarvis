@@ -18,15 +18,18 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 public class ChatController {
 
     private final String cli;
-    private final File pastaProjeto;
+    private final File pastaMonitor;
+    private final File pastaForja;
 
     public ChatController(@Value("${claude.cli}") String cli,
-                          @Value("${claude.pasta-projeto}") String pastaProjeto) {
+                          @Value("${claude.pasta-projeto}") String pastaMonitor,
+                          @Value("${claude.pasta-forja}") String pastaForja) {
         this.cli = cli;
-        this.pastaProjeto = new File(pastaProjeto);
+        this.pastaMonitor = new File(pastaMonitor);
+        this.pastaForja = new File(pastaForja);
     }
 
-    public record Pergunta(String mensagem, String sessaoId) {}
+    public record Pergunta(String mensagem, String sessaoId, String modo) {}
 
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chat(@RequestBody Pergunta pergunta) {
@@ -35,9 +38,14 @@ public class ChatController {
         Thread.startVirtualThread(() -> {
             try {
 
+                File pasta = "forja".equals(pergunta.modo()) ? pastaForja : pastaMonitor;
+
                 // aqui estou montando o comando
                 List<String> comando = new ArrayList<>(List.of(
-                        cli, "-p", "--output-format", "stream-json", "--verbose"));
+        cli, "-p", "--output-format", "stream-json", "--verbose",
+        "--permission-mode", "default",
+        "--settings", ".claude/settings.json",
+        "--strict-mcp-config", "--mcp-config", ".mcp.json"));
                 if (pergunta.sessaoId() != null && !pergunta.sessaoId().isBlank()) {
                     comando.addAll(List.of("--resume", pergunta.sessaoId()));
                 }
@@ -47,7 +55,7 @@ public class ChatController {
                 // o directory mesma coisa que fosse cd C:\Users\Edilson\Documents\Jarvis     ← isso é o .directory(...)
                 // "quais servidores estão online?" | claude.exe -p --output-format stream-json --verbose --resume 3ef0dc37-...
                 Process processo = new ProcessBuilder(comando)
-                        .directory(pastaProjeto)
+                        .directory(pasta)
                         .redirectError(ProcessBuilder.Redirect.INHERIT) // erros aparecem no console do backend
                         .start();
 

@@ -1,4 +1,5 @@
 export type Papel = 'user' | 'assistant'
+export type Modo = 'monitor' | 'forja'
 
 export interface Mensagem {
   papel: Papel
@@ -9,6 +10,7 @@ export interface Mensagem {
 export interface PerguntaRequest {
   mensagem: string
   sessaoId: string | null
+  modo: Modo
 }
 
 export interface BlocoConteudo {
@@ -25,4 +27,5 @@ export interface ChatEvent {
   message?: { content: BlocoConteudo[] }
   is_error?: boolean
   result?: string
+  permission_denials?: { tool_name: string }[]
 }

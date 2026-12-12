@@ -7,6 +7,14 @@
   padding: 0 16px;
 }
 
+.chat-acoes { display: flex; gap: 8px; }
+.chat-acoes select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #2a2d35;
+  background: #1b1e25;
+  color: inherit;
+}
 .chat-header {
   display: flex;
   justify-content: space-between;
