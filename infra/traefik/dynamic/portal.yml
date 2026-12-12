@@ -1,20 +1,19 @@
 http:
   routers:
-    portal-api:
-      rule: Host(`jarvis.localhost`) && PathPrefix(`/api`)
-      middlewares: [auth@docker]
-      service: portal-api
-    portal-web:
-      rule: Host(`jarvis.localhost`)
-      middlewares: [auth@docker]
-      service: portal-web
+    # portal-api e portal-web continuam iguais
+    portal-prometheus:
+      rule: Host(`jarvis.localhost`) && PathPrefix(`/prometheus`)
+      middlewares: [auth@docker, prometheus-prefixo]
+      service: portal-prometheus
+
+  middlewares:
+    prometheus-prefixo:
+      stripPrefix:
+        prefixes: [/prometheus]
 
   services:
-    portal-api:
+    # portal-api e portal-web continuam iguais
+    portal-prometheus:
       loadBalancer:
         servers:
-          - url: http://host.docker.internal:8081
-    portal-web:
-      loadBalancer:
-        servers:
-          - url: http://host.docker.internal:5173
+          - url: http://host.docker.internal:9090

@@ -8,6 +8,12 @@ export default defineConfig({
     port: 5173,
   host: '127.0.0.1',
   allowedHosts: ['jarvis.localhost'],
-  proxy: { '/api': 'http://localhost:8081' },
+  proxy: {
+  '/api': 'http://localhost:8081',
+  '/prometheus': {
+    target: 'http://127.0.0.1:9090',
+    rewrite: (caminho) => caminho.replace(/^\/prometheus/, ''),
+  },
+},
   },
 })

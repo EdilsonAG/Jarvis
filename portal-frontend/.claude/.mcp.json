@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "prometheus": {
+      "command": "java",
+      "args": ["-jar", "C:/Users/Edilson/Documents/Jarvis/mcp-servers/mcp-prometheus/target/mcp-prometheus.jar"],
+      "env": { "PROM_URL": "http://localhost:9090" }
+    }
+  }
+}

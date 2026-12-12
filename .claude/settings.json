@@ -2,6 +2,12 @@
   "enableAllProjectMcpServers": true,
   "permissions": {
     "allow": ["mcp__prometheus"],
-    "deny": ["Bash(rm:*)", "Bash(sudo:*)"]
+    "deny": [
+      "Bash(rm:*)",
+      "Bash(sudo:*)",
+      "Read(~/Documents/Jarvis/**/.env)",
+      "Read(~/.claude/**)",
+      "Read(~/.ssh/**)"
+    ]
   }
 }

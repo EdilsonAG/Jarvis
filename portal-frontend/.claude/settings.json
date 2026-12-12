@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(./src/**)",
+      "Write(./src/**)",
+      "Edit(./public/**)",
+      "Write(./public/**)",
+      "mcp__prometheus",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(ls:*)"
+    ],
+    "deny": [
+      "Read(~/Documents/Jarvis/portal-backend/**)",
+      "Read(~/Documents/Jarvis/infra/**)",
+      "Read(~/Documents/Jarvis/mcp-servers/**)",
+      "Read(~/Documents/Jarvis/apps/**)",
+      "Read(~/Documents/Jarvis/.claude/**)",
+      "Read(~/Documents/Jarvis/**/.env)",
+      "Read(~/.claude/**)",
+      "Read(~/.ssh/**)",
+
+      "Edit(./.claude/**)", "Write(./.claude/**)",
+      "Edit(./.mcp.json)", "Write(./.mcp.json)",
+      "Edit(./CLAUDE.md)", "Write(./CLAUDE.md)",
+      "Edit(./package.json)", "Write(./package.json)",
+      "Edit(./package-lock.json)", "Write(./package-lock.json)",
+      "Edit(./vite.config.ts)", "Write(./vite.config.ts)",
+      "Edit(./eslint.config.js)", "Write(./eslint.config.js)",
+      "Edit(./tsconfig*.json)", "Write(./tsconfig*.json)",
+
+      "Bash(rm:*)",
+      "Bash(sudo:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git checkout:*)",
+      "Bash(git reset:*)"
+    ]
+  }
+}

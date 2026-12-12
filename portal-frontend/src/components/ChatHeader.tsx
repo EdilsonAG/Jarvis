@@ -19,6 +19,7 @@ function ChatHeader({ novaConversa, modo, trocarModo, carregando }: Props) {
         >
           <option value="monitor">Monitor</option>
           <option value="forja">Forja</option>
+          <option value="portal">Portal</option>
         </select>
         <button type="button" onClick={novaConversa}>
           Nova conversa

@@ -1,5 +1,5 @@
 export type Papel = 'user' | 'assistant'
-export type Modo = 'monitor' | 'forja'
+export type Modo = 'monitor' | 'forja' | 'portal'
 
 export interface Mensagem {
   papel: Papel
