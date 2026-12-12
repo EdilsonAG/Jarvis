@@ -7,6 +7,14 @@
   text-align: center;
 }
 
+.mapa-status {
+  padding: 4px 12px;
+  border: 1px solid #2a2d35;
+  border-radius: 8px;
+  background: #1a1d24;
+  white-space: nowrap;
+}
+
 .mapa-erro {
   color: #f85149;
 }

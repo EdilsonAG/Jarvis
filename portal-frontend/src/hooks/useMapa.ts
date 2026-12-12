@@ -1,19 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MarkerType, useEdgesState, useNodesState } from '@xyflow/react'
-import type { Edge, NodeChangeset } from '@xyflow/react'
+import type { Edge, NodeChangeset, XYPosition } from '@xyflow/react'
 import { prometheusService } from '../services/api.ts'
+import { idContainer, montarNos } from './layoutMapa.ts'
 import type { Container, NoMapa, Servidor } from '../types'
 
 const INTERVALO_MS = 15_000
 const LIMITE_ONLINE_S = 60
-
-// Medidas do layout inicial, em pixels
-const COLUNAS = 3
-const LARGURA_CONTAINER = 190
-const ALTURA_CONTAINER = 90
-const ESPACO = 40
-const TOPO_STACK = 40
-const TOPO_SERVIDOR = 60
 
 const STACK = 'container_label_com_docker_compose_project'
 const SERVICO = 'container_label_com_docker_compose_service'
@@ -44,10 +37,6 @@ async function consultar(promql: string) {
 }
 
 type Series = Awaited<ReturnType<typeof consultar>>
-
-function idContainer(host: string, stack: string, servico: string) {
-  return `${host}/${stack}/${servico}`
-}
 
 function idDaSerie({ labels }: Series[number]) {
   return idContainer(labels.host, labels[STACK], labels[SERVICO])
@@ -114,76 +103,6 @@ async function buscarDados() {
   return { servidores, containers }
 }
 
-// Servidores lado a lado, stacks lado a lado dentro deles e containers em grade.
-// O React Flow exige que o grupo venha antes dos filhos na lista.
-function montarNos(servidores: Servidor[], containers: Container[]) {
-  const nos: NoMapa[] = []
-  let xServidor = 0
-
-  for (const servidor of servidores) {
-    const doServidor = containers.filter((c) => c.host === servidor.host)
-    const stacks = [...new Set(doServidor.map((c) => c.stack))].sort()
-    const filhos: NoMapa[] = []
-    let xStack = ESPACO
-    let alturaMaior = 0
-
-    for (const stack of stacks) {
-      const daStack = doServidor
-        .filter((c) => c.stack === stack)
-        .sort((a, b) => a.servico.localeCompare(b.servico))
-      const colunas = Math.min(COLUNAS, daStack.length)
-      const linhas = Math.ceil(daStack.length / COLUNAS)
-      const largura = colunas * (LARGURA_CONTAINER + ESPACO) + ESPACO
-      const altura = TOPO_STACK + linhas * (ALTURA_CONTAINER + ESPACO)
-      const idStack = `${servidor.host}/${stack}`
-
-      filhos.push({
-        id: idStack,
-        type: 'grupo',
-        parentId: servidor.host,
-        extent: 'parent',
-        position: { x: xStack, y: TOPO_SERVIDOR },
-        width: largura,
-        height: altura,
-        data: { titulo: stack || 'sem stack' },
-      })
-
-      daStack.forEach((container, i) => {
-        filhos.push({
-          id: idContainer(container.host, container.stack, container.servico),
-          type: 'container',
-          parentId: idStack,
-          extent: 'parent',
-          position: {
-            x: ESPACO + (i % COLUNAS) * (LARGURA_CONTAINER + ESPACO),
-            y: TOPO_STACK + Math.floor(i / COLUNAS) * (ALTURA_CONTAINER + ESPACO),
-          },
-          width: LARGURA_CONTAINER,
-          height: ALTURA_CONTAINER,
-          data: { ...container },
-        })
-      })
-
-      xStack += largura + ESPACO
-      alturaMaior = Math.max(alturaMaior, altura)
-    }
-
-    const largura = Math.max(xStack, 360)
-    nos.push({
-      id: servidor.host,
-      type: 'grupo',
-      position: { x: xServidor, y: 0 },
-      width: largura,
-      height: TOPO_SERVIDOR + alturaMaior + ESPACO,
-      data: { titulo: servidor.host, servidor },
-    })
-    nos.push(...filhos)
-    xServidor += largura + ESPACO
-  }
-
-  return nos
-}
-
 function montarLigacoes(containers: Container[]) {
   const ids = new Set(containers.map((c) => idContainer(c.host, c.stack, c.servico)))
 
@@ -201,21 +120,45 @@ function montarLigacoes(containers: Container[]) {
   })
 }
 
+// Mantém o que o React Flow guarda em cada nó (seleção, medidas)
+function juntar(antigos: NoMapa[], novos: NoMapa[]) {
+  const porId = new Map(antigos.map((no) => [no.id, no]))
+  return novos.map((novo) => ({ ...porId.get(novo.id), ...novo }) as NoMapa)
+}
+
 export function useMapa() {
   const [nos, setNos, aplicarMudancas] = useNodesState<NoMapa>([])
   const [ligacoes, setLigacoes] = useEdgesState<Edge>([])
   const [atualizadoEm, setAtualizadoEm] = useState<Date | null>(null)
   const [erro, setErro] = useState<string | null>(null)
-  const arrastados = useRef(new Set<string>())
+  const dados = useRef<Awaited<ReturnType<typeof buscarDados>>>({ servidores: [], containers: [] })
+  const arrastando = useRef(new Set<string>())
+  // Posições escolhidas à mão; a ordem do Map é a ordem em que os nós foram soltos
+  const arrastados = useRef(new Map<string, XYPosition>())
+
+  const montar = useCallback(() => {
+    const { servidores, containers } = dados.current
+    setNos((antigos) => juntar(antigos, montarNos(servidores, containers, arrastados.current)))
+  }, [setNos])
 
   const aoMudarNos = useCallback(
     (mudancas: NodeChangeset<NoMapa>) => {
-      for (const mudanca of mudancas.getByType('position')) {
-        if (mudanca.dragging) arrastados.current.add(mudanca.id)
-      }
       aplicarMudancas(mudancas)
+
+      let soltou = false
+      for (const { id, position, dragging } of mudancas.getByType('position')) {
+        if (dragging) {
+          arrastando.current.add(id)
+        } else if (arrastando.current.delete(id) && position) {
+          arrastados.current.delete(id)
+          arrastados.current.set(id, position)
+          soltou = true
+        }
+      }
+      // Ao soltar, os grupos se ajustam e quem ficou por baixo se afasta
+      if (soltou) montar()
     },
-    [aplicarMudancas],
+    [aplicarMudancas, montar],
   )
 
   useEffect(() => {
@@ -223,20 +166,13 @@ export function useMapa() {
 
     async function atualizar() {
       try {
-        const { servidores, containers } = await buscarDados()
+        const novos = await buscarDados()
         if (!ativo) return
 
-        setNos((antigos) => {
-          const porId = new Map(antigos.map((no) => [no.id, no]))
-          return montarNos(servidores, containers).map((novo) => {
-            const antigo = porId.get(novo.id)
-            if (!antigo) return novo
-            // Só os nós arrastados mantêm a posição; os outros seguem o layout
-            const position = arrastados.current.has(novo.id) ? antigo.position : novo.position
-            return { ...antigo, ...novo, position } as NoMapa
-          })
-        })
-        setLigacoes(montarLigacoes(containers))
+        dados.current = novos
+        // Não mexe nos nós no meio de um arraste; o layout é refeito ao soltar
+        if (!arrastando.current.size) montar()
+        setLigacoes(montarLigacoes(novos.containers))
         setAtualizadoEm(new Date())
         setErro(null)
       } catch (falha) {
@@ -252,7 +188,7 @@ export function useMapa() {
       ativo = false
       clearInterval(intervalo)
     }
-  }, [setNos, setLigacoes])
+  }, [montar, setLigacoes])
 
   return { nos, ligacoes, aoMudarNos, atualizadoEm, erro }
 }

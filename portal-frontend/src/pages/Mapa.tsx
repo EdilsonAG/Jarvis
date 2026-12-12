@@ -44,7 +44,7 @@ function Mapa() {
           fitView
         >
           <Controls showInteractive={false} />
-          <Panel position="top-left">
+          <Panel position="top-center" className="mapa-status">
             <span>Última atualização: {atualizadoEm.toLocaleTimeString('pt-BR')}</span>
             {erro && <p className="mapa-erro">Falha ao consultar o Prometheus: {erro}</p>}
           </Panel>
