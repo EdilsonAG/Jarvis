@@ -61,18 +61,34 @@ async function stream(
   }
 }
 
+// Endereços de um app: ele rodando e o código dele no VS Code
+export function urlApp(nome: string) {
+  return `http://${nome}.jarvis.localhost`
+}
+
+export function urlCodigo(nome: string) {
+  return `http://code.jarvis.localhost/?folder=/home/coder/jarvis/apps/${nome}`
+}
+
 export const prometheusService = {
   consultar(promql: string) {
     return request<RespostaPrometheus>(`/prometheus/api/v1/query?query=${encodeURIComponent(promql)}`)
   },
 }
 
+export const modoService = {
+  listar() {
+    return request<Modo[]>('/api/modos')
+  },
+}
+
 export const sessaoService = {
   listar(modo: Modo) {
-    return request<Sessao[]>(`/api/sessoes?modo=${modo}`)
+    return request<Sessao[]>(`/api/sessoes?modo=${encodeURIComponent(modo)}`)
   },
   mensagens(id: string, modo: Modo) {
-    return request<MensagemSalva[]>(`/api/sessoes/${encodeURIComponent(id)}?modo=${modo}`)
+    const caminho = `/api/sessoes/${encodeURIComponent(id)}?modo=${encodeURIComponent(modo)}`
+    return request<MensagemSalva[]>(caminho)
   },
 }
 

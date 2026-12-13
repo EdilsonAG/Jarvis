@@ -1,11 +1,24 @@
+import { useState } from 'react'
 import CardApp from '../components/CardApp.tsx'
 import { useApps } from '../hooks/useApps.ts'
+import DetalheApp from './DetalheApp.tsx'
 // Mesmo visual da tela de Servidores (topo, grade, card e status)
 import './Servidores.css'
 import './Apps.css'
 
 function Apps() {
   const { apps, atualizadoEm, erro } = useApps()
+  const [selecionado, setSelecionado] = useState<string | null>(null)
+
+  if (selecionado) {
+    return (
+      <DetalheApp
+        nome={selecionado}
+        app={apps.find((app) => app.nome === selecionado)}
+        aoVoltar={() => setSelecionado(null)}
+      />
+    )
+  }
 
   return (
     <main className="servidores">
@@ -23,7 +36,7 @@ function Apps() {
 
       <div className="servidores-grade">
         {apps.map((app) => (
-          <CardApp key={app.nome} app={app} />
+          <CardApp key={app.nome} app={app} aoAbrir={() => setSelecionado(app.nome)} />
         ))}
       </div>
     </main>

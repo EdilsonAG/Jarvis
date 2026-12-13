@@ -1,6 +1,5 @@
 package dev.jarvis.backend;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,7 +14,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -27,17 +25,11 @@ import java.util.stream.Stream;
 @RequestMapping("/api/sessoes")
 public class HistoricoController {
 
-    private final Map<String, File> pastas;
+    private final JarvisConfig config;
     private final ObjectMapper json;
 
-    public HistoricoController(@Value("${claude.pasta-projeto}") String monitor,
-                               @Value("${claude.pasta-forja}") String forja,
-                               @Value("${claude.pasta-portal}") String portal,
-                               ObjectMapper json) {
-        this.pastas = Map.of(
-                "monitor", new File(monitor),
-                "forja", new File(forja),
-                "portal", new File(portal));
+    public HistoricoController(JarvisConfig config, ObjectMapper json) {
+        this.config = config;
         this.json = json;
     }
 
@@ -93,8 +85,7 @@ public class HistoricoController {
     // O Claude Code troca tudo que não é letra/número por "-":
     // C:\Users\Edilson\Documents\Jarvis -> C--Users-Edilson-Documents-Jarvis
     private Path pastaDasSessoes(String modo) {
-        File pasta = pastas.get(modo);
-        if (pasta == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Modo inválido");
+        File pasta = config.pasta(modo);
         String nome = pasta.getAbsolutePath().replaceAll("[^a-zA-Z0-9]", "-");
         return Path.of(System.getProperty("user.home"), ".claude", "projects", nome);
     }
@@ -136,7 +127,7 @@ public class HistoricoController {
         if (limpo.startsWith("<command-") || limpo.startsWith("<local-command") || limpo.startsWith("Caveat:")) {
             return "";
         }
-        return limpo.replaceAll("\\s+", " ").equals(limpo) ? limpo : limpo;
+        return limpo;
     }
 
     private JsonNode lerLinha(String linha) {

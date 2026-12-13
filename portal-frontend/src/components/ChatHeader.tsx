@@ -1,4 +1,17 @@
+import { useModos } from '../hooks/useModos.ts'
 import type { Modo } from '../types'
+
+const NOMES_MODOS: Record<string, string> = {
+  monitor: 'Monitor',
+  forja: 'Forja',
+  portal: 'Portal',
+  clipsxa: 'ClipsXa',
+  animinho: 'Animinho',
+}
+
+function nomeModo(modo: Modo) {
+  return NOMES_MODOS[modo] ?? modo.charAt(0).toUpperCase() + modo.slice(1)
+}
 
 interface Props {
   novaConversa: () => void
@@ -9,6 +22,8 @@ interface Props {
 }
 
 function ChatHeader({ novaConversa, modo, trocarModo, carregando, abrirHistorico }: Props) {
+  const modos = useModos()
+
   return (
     <header className="chat-header">
       <h1>Chat</h1>
@@ -18,12 +33,14 @@ function ChatHeader({ novaConversa, modo, trocarModo, carregando, abrirHistorico
         </button>
         <select
           value={modo}
-          onChange={(e) => trocarModo(e.target.value as Modo)}
+          onChange={(e) => trocarModo(e.target.value)}
           disabled={carregando}
         >
-          <option value="monitor">Monitor</option>
-          <option value="forja">Forja</option>
-          <option value="portal">Portal</option>
+          {modos.map((opcao) => (
+            <option key={opcao} value={opcao}>
+              {nomeModo(opcao)}
+            </option>
+          ))}
         </select>
         <button type="button" className="secundario" onClick={novaConversa}>
           Nova conversa

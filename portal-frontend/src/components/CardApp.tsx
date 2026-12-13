@@ -1,36 +1,31 @@
+import DadosApp from './DadosApp.tsx'
+import { urlApp, urlCodigo } from '../services/api.ts'
 import type { App } from '../types'
 
 function abrir(url: string) {
   window.open(url, '_blank', 'noopener,noreferrer')
 }
 
-function CardApp({ app }: { app: App }) {
+function CardApp({ app, aoAbrir }: { app: App; aoAbrir: () => void }) {
   return (
-    <article className="card-servidor">
+    <article className="card-servidor card-app">
       <header>
-        <h2>{app.nome}</h2>
+        <h2>
+          {/* A área de clique deste botão cobre o card inteiro (ver Apps.css) */}
+          <button className="card-app-nome" onClick={aoAbrir}>
+            {app.nome}
+          </button>
+        </h2>
         <span className={app.online ? 'status online' : 'status offline'}>
           {app.online ? 'online' : 'offline'}
         </span>
       </header>
 
-      <dl className="app-dados">
-        <dt>Containers</dt>
-        <dd>{app.containers}</dd>
-        <dt>CPU</dt>
-        <dd>{app.cpu === null ? 'sem dados' : `${app.cpu.toFixed(1)}%`}</dd>
-        <dt>Memória</dt>
-        <dd>{app.memoriaMb === null ? 'sem dados' : `${app.memoriaMb.toFixed(1)} MB`}</dd>
-      </dl>
+      <DadosApp app={app} />
 
       <div className="app-botoes">
-        <button onClick={() => abrir(`http://${app.nome}.jarvis.localhost`)}>Abrir app</button>
-        <button
-          className="secundario"
-          onClick={() =>
-            abrir(`http://code.jarvis.localhost/?folder=/home/coder/jarvis/apps/${app.nome}`)
-          }
-        >
+        <button onClick={() => abrir(urlApp(app.nome))}>Abrir app</button>
+        <button className="secundario" onClick={() => abrir(urlCodigo(app.nome))}>
           Ver código
         </button>
       </div>

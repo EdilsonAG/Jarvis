@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -20,21 +19,18 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @RequestMapping("/api/chat")
 public class ChatController {
 
-    private final String cli;
-    private final File pastaMonitor;
-    private final File pastaForja;
-    private final File pastaPortal;
+    private final String claudeCli;
+    private final String agyCli;
+    private final JarvisConfig config;
     private final ObjectMapper json;
 
-    public ChatController(@Value("${claude.cli}") String cli,
-                          @Value("${claude.pasta-projeto}") String pastaMonitor,
-                          @Value("${claude.pasta-forja}") String pastaForja,
-                          @Value("${claude.pasta-portal}") String pastaPortal,
+    public ChatController(@Value("${claude.cli}") String claudeCli,
+                          @Value("${agy.cli}") String agyCli,
+                          JarvisConfig config,
                           ObjectMapper json) {
-        this.cli = cli;
-        this.pastaMonitor = new File(pastaMonitor);
-        this.pastaForja = new File(pastaForja);
-        this.pastaPortal = new File(pastaPortal);
+        this.claudeCli = claudeCli;
+        this.agyCli = agyCli;
+        this.config = config;
         this.json = json;
     }
 
@@ -42,71 +38,79 @@ public class ChatController {
 
     @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chat(@RequestBody Pergunta pergunta) {
-        SseEmitter emitter = new SseEmitter(0L); // sem timeout
+        JarvisConfig.Modo modo = config.modo(pergunta.modo()); // modo inválido → 400 antes de começar
+        SseEmitter emitter = new SseEmitter(0L);
 
         Thread.startVirtualThread(() -> {
-            Process processo = null;
+            Process agente = null;
             try {
-                // a pasta define o modo: cada uma tem seu CLAUDE.md, settings.json e .mcp.json
-                File pasta = switch (pergunta.modo() == null ? "" : pergunta.modo()) {
-                    case "forja" -> pastaForja;
-                    case "portal" -> pastaPortal;
-                    default -> pastaMonitor;
-                };
+                agente = new ProcessBuilder(comando(modo, pergunta))
+                        .directory(modo.diretorio())
+                        .start();
 
-                List<String> comando = new ArrayList<>(List.of(
-                        cli, "-p", "--output-format", "stream-json", "--verbose",
-                        "--permission-mode", "default",
-                        "--settings", ".claude/settings.json",
-                        "--strict-mcp-config", "--mcp-config", ".mcp.json"));
-                if (pergunta.sessaoId() != null && !pergunta.sessaoId().isBlank()) {
-                    comando.addAll(List.of("--resume", pergunta.sessaoId()));
+                // aba fechada ou recarregada → encerra o agente
+                Process processo = agente;
+                emitter.onError(e -> processo.destroy());
+                emitter.onCompletion(processo::destroy);
+
+                CompletableFuture<String> erros = CompletableFuture.supplyAsync(() -> lerTudo(processo.getErrorStream()));
+
+                // Claude recebe a pergunta pelo stdin; o agy recebe no próprio comando
+                try (OutputStream entrada = agente.getOutputStream()) {
+                    if (!modo.antigravity()) entrada.write(pergunta.mensagem().getBytes(UTF_8));
                 }
 
-                // equivale a: cd <pasta> && "<pergunta>" | claude.exe -p ... [--resume <sessaoId>]
-                processo = new ProcessBuilder(comando).directory(pasta).start();
-
-                // se a aba fechar ou recarregar, encerra o claude para ele não ficar órfão
-                Process claude = processo;
-                emitter.onError(erro -> claude.destroy());
-                emitter.onCompletion(claude::destroy);
-
-                // lê os erros em paralelo, senão o processo pode travar com o buffer cheio
-                CompletableFuture<String> erros = CompletableFuture.supplyAsync(() -> lerTudo(claude.getErrorStream()));
-
-                // pergunta via stdin: evita problema com aspas e textos longos
-                try (OutputStream entrada = processo.getOutputStream()) {
-                    entrada.write(pergunta.mensagem().getBytes(UTF_8));
-                }
-
-                // cada linha é um evento JSON do Claude Code: repassa direto para o front
+                TradutorAgy tradutor = modo.antigravity() ? new TradutorAgy(json) : null;
                 boolean teveResultado = false;
-                try (var leitor = processo.inputReader(UTF_8)) {
+
+                try (var leitor = agente.inputReader(UTF_8)) {
                     String linha;
                     while ((linha = leitor.readLine()) != null) {
                         if (linha.isBlank()) continue;
-                        if (linha.contains("\"type\":\"result\"")) teveResultado = true;
-                        emitter.send(linha);
+                        String evento = tradutor == null ? linha : tradutor.traduzir(linha);
+                        if (evento == null) continue;
+                        if (evento.contains("\"type\":\"result\"")) teveResultado = true;
+                        emitter.send(evento);
                     }
                 }
 
-                // se o claude falhou sem mandar resultado, manda o erro para o chat
-                int codigo = processo.waitFor();
+                // se o agente falhou sem mandar resultado, manda o erro para o chat
+                int codigo = agente.waitFor();
                 if (codigo != 0 && !teveResultado) {
                     String erro = erros.get().strip();
                     System.err.println(erro);
-                    String mensagem = erro.isBlank() ? "O Claude terminou com erro (código " + codigo + ")." : erro;
+                    String mensagem = erro.isBlank() ? "O agente terminou com erro (código " + codigo + ")." : erro;
                     emitter.send(json.writeValueAsString(Map.of("type", "result", "is_error", true, "result", mensagem)));
                 }
 
                 emitter.complete();
             } catch (Exception e) {
-                if (processo != null) processo.destroy();
+                if (agente != null) agente.destroy();
                 emitter.completeWithError(e);
             }
         });
 
         return emitter;
+    }
+
+       private List<String> comando(JarvisConfig.Modo modo, Pergunta pergunta) {
+        boolean continuar = pergunta.sessaoId() != null && !pergunta.sessaoId().isBlank();
+        List<String> comando = new ArrayList<>();
+
+        if (modo.antigravity()) {
+            comando.addAll(List.of(agyCli, "-p", pergunta.mensagem(), "--output-format", "stream-json",
+                    "--mode", "accept-edits",
+                    "--disable-slash-commands",
+                    "--settings", ".agent/jarvis-permissoes.json"));
+            if (continuar) comando.addAll(List.of("--conversation", pergunta.sessaoId()));
+        } else {
+            comando.addAll(List.of(claudeCli, "-p", "--output-format", "stream-json", "--verbose",
+                    "--permission-mode", "default",
+                    "--settings", ".claude/settings.json",
+                    "--strict-mcp-config", "--mcp-config", ".mcp.json"));
+            if (continuar) comando.addAll(List.of("--resume", pergunta.sessaoId()));
+        }
+        return comando;
     }
 
     private static String lerTudo(InputStream stream) {

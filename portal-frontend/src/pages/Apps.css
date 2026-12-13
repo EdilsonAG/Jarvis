@@ -1,3 +1,32 @@
+.card-app {
+  position: relative;
+}
+
+.card-app:hover {
+  border-color: var(--cor-destaque);
+}
+
+.card-app .card-app-nome {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.card-app-nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-g);
+}
+
+/* Os botões ficam acima da área de clique do card */
+.card-app .app-botoes button {
+  position: relative;
+}
+
 .app-dados {
   display: grid;
   grid-template-columns: 1fr auto;

@@ -1,7 +1,7 @@
 import type { Node } from '@xyflow/react'
 
 export type Papel = 'user' | 'assistant'
-export type Modo = 'monitor' | 'forja' | 'portal'
+export type Modo = string
 export type Pagina = 'chat' | 'servidores' | 'mapa' | 'apps'
 
 export interface Mensagem {

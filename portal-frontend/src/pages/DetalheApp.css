@@ -1,0 +1,102 @@
+/* Ocupa a altura toda da janela, para o iframe preencher o que sobrar */
+.detalhe-app {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--altura-navegacao));
+}
+
+.detalhe-app-topo,
+.detalhe-app-abas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4);
+}
+
+.detalhe-app-topo h1 {
+  margin-left: var(--espaco-2);
+  overflow-wrap: anywhere;
+}
+
+/* Sem isso o iframe captura o mouse e o arraste da divisória para */
+.detalhe-app.arrastando iframe {
+  pointer-events: none;
+}
+
+.detalhe-app-recolher,
+.detalhe-app-acoes {
+  margin-left: auto;
+}
+
+.detalhe-app-acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+/* Recolhido: cabeçalho e abas viram uma única linha fina, sem o título */
+.detalhe-app.recolhido .detalhe-app-barra:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.detalhe-app.recolhido .detalhe-app-topo,
+.detalhe-app.recolhido .detalhe-app-abas {
+  padding: var(--espaco-1) var(--espaco-2);
+}
+
+.detalhe-app.recolhido .detalhe-app-abas {
+  flex: 1;
+}
+
+.detalhe-app.recolhido .detalhe-app-barra button {
+  padding: 2px var(--espaco-3);
+}
+
+.detalhe-app.recolhido h1,
+.detalhe-app.recolhido .status {
+  display: none;
+}
+
+.detalhe-app:fullscreen {
+  background: var(--cor-fundo);
+}
+
+/* Canto de baixo, para não cobrir os botões do topo do VS Code */
+.detalhe-app-sair {
+  position: absolute;
+  right: var(--espaco-4);
+  bottom: var(--espaco-6);
+  z-index: 1;
+  box-shadow: var(--sombra);
+}
+
+.detalhe-app-abas [role='tab'] {
+  background: transparent;
+  color: var(--cor-texto-suave);
+}
+
+.detalhe-app-abas [role='tab']:hover {
+  background: var(--cor-superficie-alta);
+  color: var(--cor-texto);
+}
+
+.detalhe-app-abas [role='tab'][aria-selected='true'] {
+  background: var(--cor-destaque-fundo);
+  color: var(--cor-texto);
+}
+
+.detalhe-app-visao {
+  width: 100%;
+  max-width: 480px;
+  padding: var(--espaco-5);
+}
+
+.detalhe-app iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--cor-superficie);
+}
