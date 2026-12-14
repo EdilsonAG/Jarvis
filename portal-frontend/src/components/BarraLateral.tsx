@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useLarguraBarra } from '../hooks/useLarguraBarra.ts'
 import { useMenu } from '../hooks/useMenu.ts'
-import type { Pagina } from '../types'
+import type { Pagina, Tema } from '../types'
 
 // Cada ícone é o "d" de um path desenhado em 24x24, só com traço
 const ITENS: { pagina: Pagina; nome: string; icone: string }[] = [
@@ -25,15 +25,33 @@ const ITENS: { pagina: Pagina; nome: string; icone: string }[] = [
     nome: 'Apps',
     icone: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   },
+  {
+    pagina: 'producao',
+    nome: 'Produção',
+    icone: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+  },
 ]
 
+const ICONE_LUA = 'M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z'
+const ICONE_SOL =
+  'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5'
+
 interface Props {
+  tema: Tema
+  aoAlternarTema: () => void
   pagina: Pagina
   aoMudar: (pagina: Pagina) => void
   aoCriarEspacoHistorico: (elemento: HTMLElement | null) => void
 }
 
-function BarraLateral({ pagina, aoMudar, aoCriarEspacoHistorico }: Props) {
+function BarraLateral({
+  tema,
+  aoAlternarTema,
+  pagina,
+  aoMudar,
+  aoCriarEspacoHistorico,
+}: Props) {
+  const rotuloTema = tema === 'claro' ? 'Usar tema escuro' : 'Usar tema claro'
   const redimensionarLargura = useLarguraBarra()
   const { redimensionar: redimensionarMenu, recolhido, alternarRecolhido } = useMenu()
   const menu = useRef<HTMLElement>(null)
@@ -45,7 +63,26 @@ function BarraLateral({ pagina, aoMudar, aoCriarEspacoHistorico }: Props) {
         <span className="barra-lateral-marca">Jarvis</span>
         <button
           type="button"
-          className="barra-lateral-recolher"
+          className="barra-lateral-acao"
+          title={rotuloTema}
+          aria-label={rotuloTema}
+          onClick={aoAlternarTema}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d={tema === 'claro' ? ICONE_LUA : ICONE_SOL} />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="barra-lateral-acao barra-lateral-recolher"
           title={rotuloRecolher}
           aria-label={rotuloRecolher}
           aria-expanded={!recolhido}

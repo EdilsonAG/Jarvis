@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { chatService, sessaoService } from '../services/api.ts'
-import type { ChatEvent, Mensagem, Modo } from '../types'
+import { anexoService, chatService, sessaoService } from '../services/api.ts'
+import type { Anexo, ChatEvent, Mensagem, Modo } from '../types'
 
 export function useChat() {
   const [mensagens, setMensagens] = useState<Mensagem[]>([])
@@ -60,20 +60,59 @@ export function useChat() {
     }
   }
 
-  async function enviar(pergunta: string) {
+  // Uma chamada por imagem; devolve o bloco de texto que vai no fim da mensagem
+  async function subirImagens(anexos: Anexo[], signal: AbortSignal) {
+    const linhas = ['Imagens anexadas (abra cada uma e analise):']
+    for (const { arquivo } of anexos) {
+      try {
+        const { caminho } = await anexoService.enviar(arquivo, modo, signal)
+        linhas.push(`- ${caminho}`)
+      } catch (erro) {
+        const motivo = (erro as Error).message
+        throw new Error(`Não foi possível enviar ${arquivo.name}: ${motivo}`, { cause: erro })
+      }
+    }
+    return linhas.join('\n')
+  }
+
+  // Devolve false se a mensagem não saiu, para o Composer manter o texto e as imagens
+  async function enviar(pergunta: string, anexos: Anexo[]) {
     const atual = new AbortController()
     controle.current = atual
+    setCarregando(true)
+    let mensagem = pergunta
 
+    if (anexos.length > 0) {
+      try {
+        const bloco = await subirImagens(anexos, atual.signal)
+        mensagem = pergunta ? `${pergunta}\n\n${bloco}` : bloco
+      } catch (erro) {
+        if (!atual.signal.aborted) {
+          const texto = (erro as Error).message
+          setMensagens((atuais) => [...atuais, { papel: 'assistant', texto, ferramentas: [] }])
+          setCarregando(false)
+        }
+        return false
+      }
+      // "Nova conversa" durante o upload: não envia
+      if (atual.signal.aborted) return false
+    }
+
+    const imagens = anexos.map((anexo) => anexo.url)
     setMensagens((atuais) => [
       ...atuais,
-      { papel: 'user', texto: pergunta, ferramentas: [] },
+      { papel: 'user', texto: pergunta, ferramentas: [], imagens },
       { papel: 'assistant', texto: '', ferramentas: [] },
     ])
-    setCarregando(true)
+    // Sem await: o Composer é liberado enquanto a resposta chega
+    responder(mensagem, atual)
+    return true
+  }
 
+  async function responder(mensagem: string, atual: AbortController) {
     try {
       await chatService.enviar(
-        { mensagem: pergunta, sessaoId: sessaoId.current, modo },
+        { mensagem, sessaoId: sessaoId.current, modo },
         tratarEvento,
         atual.signal,
       )

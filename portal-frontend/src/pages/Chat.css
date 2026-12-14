@@ -200,9 +200,130 @@
 /* Fica no rodapé porque a lista acima ocupa o resto da altura e rola sozinha */
 .composer {
   display: flex;
+  flex-direction: column;
   gap: var(--espaco-2);
   padding: var(--espaco-3) 0 var(--espaco-4);
   border-top: 1px solid var(--cor-borda);
+}
+
+.composer-linha {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+/* Imagens e vídeos citados nas respostas (ver components/ArquivoLocal.tsx) */
+.arquivo-imagem {
+  display: block;
+  margin: var(--espaco-2) 0;
+}
+
+.arquivo-imagem button {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.arquivo-imagem button:hover:not(:disabled) {
+  background: transparent;
+}
+
+.arquivo-imagem img,
+.arquivo-video {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--raio-m);
+}
+
+.arquivo-video {
+  margin: var(--espaco-2) 0;
+}
+
+.arquivo-imagem > span,
+.arquivo-erro {
+  font-size: var(--texto-p);
+  color: var(--cor-texto-suave);
+}
+
+/* Tela cheia, escuro nos dois temas */
+.visualizador {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--espaco-5);
+  border: none;
+  background: #000000e6;
+}
+
+/* display só quando aberto, para não anular o fechamento do dialog */
+.visualizador[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-4);
+}
+
+.visualizador img {
+  max-width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.visualizador a {
+  flex-shrink: 0;
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-m);
+  background: #fff;
+  color: #111;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Usadas no Composer e no balão do usuário */
+.miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message .miniaturas {
+  margin-bottom: var(--espaco-2);
+}
+
+.message .miniaturas:last-child {
+  margin-bottom: 0;
+}
+
+.miniaturas li {
+  position: relative;
+}
+
+.miniaturas img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  object-fit: cover;
+}
+
+.composer .miniaturas button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--raio-total);
+  line-height: 1;
 }
 
 .composer input {

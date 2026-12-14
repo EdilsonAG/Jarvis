@@ -3,6 +3,8 @@ import type {
   MensagemSalva,
   Modo,
   PerguntaRequest,
+  ProjetoProducao,
+  RespostaAnexo,
   RespostaPrometheus,
   Sessao,
 } from '../types'
@@ -70,9 +72,27 @@ export function urlCodigo(nome: string) {
   return `http://code.jarvis.localhost/?folder=/home/coder/jarvis/apps/${nome}`
 }
 
+// Imagens e vídeos da pasta do modo, citados nas respostas
+export const arquivoService = {
+  url(modo: Modo, caminho: string) {
+    const base = `${BASE_URL}/api/arquivos?modo=${encodeURIComponent(modo)}`
+    return `${base}&caminho=${encodeURIComponent(caminho)}`
+  },
+}
+
 export const prometheusService = {
   consultar(promql: string) {
     return request<RespostaPrometheus>(`/prometheus/api/v1/query?query=${encodeURIComponent(promql)}`)
+  },
+}
+
+export const producaoService = {
+  listar() {
+    return request<ProjetoProducao[]>('/api/producao')
+  },
+  urlVideo(projeto: string, caminho: string) {
+    const base = `${BASE_URL}/api/producao/${encodeURIComponent(projeto)}`
+    return `${base}/video?caminho=${encodeURIComponent(caminho)}`
   },
 }
 
@@ -89,6 +109,26 @@ export const sessaoService = {
   mensagens(id: string, modo: Modo) {
     const caminho = `/api/sessoes/${encodeURIComponent(id)}?modo=${encodeURIComponent(modo)}`
     return request<MensagemSalva[]>(caminho)
+  },
+}
+
+export const anexoService = {
+  // Não usa request(): no multipart o navegador é quem define o Content-Type
+  async enviar(arquivo: File, modo: Modo, signal?: AbortSignal) {
+    const corpo = new FormData()
+    corpo.append('arquivo', arquivo)
+
+    const res = await fetch(`${BASE_URL}/api/anexos?modo=${encodeURIComponent(modo)}`, {
+      method: 'POST',
+      credentials: 'include',
+      body: corpo,
+      signal,
+    })
+    if (!res.ok) {
+      const erro = await res.json().catch(() => null)
+      throw new Error(erro?.erro ?? erro?.message ?? `Erro ${res.status}`)
+    }
+    return (await res.json()) as RespostaAnexo
   },
 }
 

@@ -23,15 +23,18 @@ public class ChatController {
     private final String agyCli;
     private final JarvisConfig config;
     private final ObjectMapper json;
+    private final ConversasJarvis conversas;
 
     public ChatController(@Value("${claude.cli}") String claudeCli,
                           @Value("${agy.cli}") String agyCli,
                           JarvisConfig config,
-                          ObjectMapper json) {
+                          ObjectMapper json,
+                          ConversasJarvis conversas) {
         this.claudeCli = claudeCli;
         this.agyCli = agyCli;
         this.config = config;
         this.json = json;
+        this.conversas = conversas;
     }
 
     public record Pergunta(String mensagem, String sessaoId, String modo) {}
@@ -74,8 +77,14 @@ public class ChatController {
                     }
                 }
 
-                // se o agente falhou sem mandar resultado, manda o erro para o chat
                 int codigo = agente.waitFor();
+
+                // conversas do Antigravity: o Jarvis guarda o próprio histórico
+                if (tradutor != null && !tradutor.resposta().isBlank()) {
+                    conversas.salvar(pergunta.modo(), tradutor.sessaoId(), pergunta.mensagem(), tradutor.resposta());
+                }
+
+                // se o agente falhou sem mandar resultado, manda o erro para o chat
                 if (codigo != 0 && !teveResultado) {
                     String erro = erros.get().strip();
                     System.err.println(erro);
@@ -93,7 +102,7 @@ public class ChatController {
         return emitter;
     }
 
-       private List<String> comando(JarvisConfig.Modo modo, Pergunta pergunta) {
+    private List<String> comando(JarvisConfig.Modo modo, Pergunta pergunta) {
         boolean continuar = pergunta.sessaoId() != null && !pergunta.sessaoId().isBlank();
         List<String> comando = new ArrayList<>();
 

@@ -15,9 +15,19 @@ class TradutorAgy {
 
     private final ObjectMapper json;
     private final Map<Integer, StringBuilder> textos = new HashMap<>(); // texto de cada etapa, chegando em pedaços
+    private final StringBuilder resposta = new StringBuilder();         // texto completo, para o histórico
+    private String sessaoId;
 
     TradutorAgy(ObjectMapper json) {
         this.json = json;
+    }
+
+    String sessaoId() {
+        return sessaoId;
+    }
+
+    String resposta() {
+        return resposta.toString().strip();
     }
 
     /** Devolve o evento no formato do Claude, ou null se não há nada para mostrar. */
@@ -31,9 +41,10 @@ class TradutorAgy {
 
         switch (evento.path("event").asText()) {
             case "init" -> {
+                sessaoId = evento.path("conversation_id").asText();
                 return json.writeValueAsString(Map.of(
                         "type", "system", "subtype", "init",
-                        "session_id", evento.path("conversation_id").asText()));
+                        "session_id", sessaoId));
             }
             case "step_update" -> {
                 JsonNode etapa = evento.path("step_update");
@@ -50,6 +61,8 @@ class TradutorAgy {
                 if (tipo.equals("user_input")) return null;
                 if (tipo.equals("agent_response")) {
                     if (texto.isBlank()) return null;
+                    if (!resposta.isEmpty()) resposta.append("\n\n");
+                    resposta.append(texto);
                     return assistente(Map.of("type", "text", "text", texto));
                 }
 
@@ -62,16 +75,17 @@ class TradutorAgy {
             }
             case "result" -> {
                 JsonNode resultado = evento.path("result");
-                String resposta = resultado.path("response").asText("");
+                String textoFinal = resultado.path("response").asText("");
                 // quando tudo foi negado, o agy termina sem resposta: avisa no chat
-                if (resposta.isBlank() && !resultado.path("denied_actions").isEmpty()) {
-                    resposta = "Ação bloqueada pelas permissões do Jarvis.";
-                    return json.writeValueAsString(Map.of("type", "result", "is_error", true, "result", resposta));
+                if (textoFinal.isBlank() && !resultado.path("denied_actions").isEmpty()) {
+                    return json.writeValueAsString(Map.of(
+                            "type", "result", "is_error", true,
+                            "result", "Ação bloqueada pelas permissões do Jarvis."));
                 }
                 return json.writeValueAsString(Map.of(
                         "type", "result",
                         "is_error", !"SUCCESS".equals(resultado.path("status").asText()),
-                        "result", resposta));
+                        "result", textoFinal));
             }
             default -> {
                 return null;

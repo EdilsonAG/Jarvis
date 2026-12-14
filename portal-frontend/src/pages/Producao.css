@@ -1,0 +1,181 @@
+.producao-projetos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.producao-projetos h3 {
+  margin: var(--espaco-4) 0 var(--espaco-2);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-m);
+  font-weight: 600;
+}
+
+.fila {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  border-bottom: 1px solid var(--cor-borda);
+  overflow-wrap: anywhere;
+}
+
+.selo {
+  flex-shrink: 0;
+  padding: 2px var(--espaco-3);
+  border-radius: var(--raio-total);
+  font-size: var(--texto-p);
+  font-weight: 500;
+}
+
+.selo.pedidos {
+  background: var(--cor-superficie-alta);
+  color: var(--cor-texto-suave);
+}
+
+.selo.em_andamento {
+  background: #facc1533;
+  color: var(--cor-alerta);
+}
+
+.selo.concluidos {
+  background: var(--cor-ok-fundo);
+  color: var(--cor-ok);
+}
+
+.sem-videos {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+button.pasta-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  padding: var(--espaco-2) 0;
+  border-radius: 0;
+  border-bottom-color: var(--cor-borda);
+  background: none;
+  color: var(--cor-texto);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.pasta-titulo:hover:not(:disabled) {
+  background: var(--cor-superficie-alta);
+}
+
+.pasta-total {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  font-weight: 400;
+}
+
+.pasta .videos-grade {
+  margin: var(--espaco-3) 0 var(--espaco-4);
+}
+
+.videos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: var(--espaco-3);
+}
+
+/* A miniatura é um botão (acessível pelo teclado) com cara de cartão */
+button.miniatura {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--espaco-2);
+  border-color: var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  text-align: left;
+}
+
+button.miniatura:hover:not(:disabled) {
+  border-color: var(--cor-destaque);
+  background: var(--cor-superficie);
+}
+
+.miniatura video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--raio-p);
+  background: #000;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.miniatura-nome {
+  margin-top: var(--espaco-2);
+  overflow-wrap: anywhere;
+}
+
+.miniatura-dados {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+  font-weight: 400;
+}
+
+.modal-video {
+  width: min(960px, 94vw);
+  max-height: 94vh;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.modal-video::backdrop {
+  background: #000000a6;
+}
+
+.modal-video-conteudo {
+  padding: var(--espaco-4);
+}
+
+.modal-video h2 {
+  margin: 0 0 var(--espaco-3);
+  overflow-wrap: anywhere;
+}
+
+.modal-video video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: #000;
+}
+
+.modal-video-botoes {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-3);
+}
+
+.botao-baixar {
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-m);
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.botao-baixar:hover {
+  background: var(--cor-destaque-hover);
+}

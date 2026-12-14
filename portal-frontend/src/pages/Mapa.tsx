@@ -5,12 +5,13 @@ import NoContainer from '../components/NoContainer.tsx'
 import NoGrupo from '../components/NoGrupo.tsx'
 import PainelContainer from '../components/PainelContainer.tsx'
 import { useMapa } from '../hooks/useMapa.ts'
+import type { Tema } from '../types'
 import './Mapa.css'
 
 // Fora do componente para o React Flow não recriar os nós a cada renderização
 const tiposDeNo = { grupo: NoGrupo, container: NoContainer }
 
-function Mapa() {
+function Mapa({ tema }: { tema: Tema }) {
   const { nos, ligacoes, aoMudarNos, atualizadoEm, erro } = useMapa()
   const [selecionado, setSelecionado] = useState<string | null>(null)
 
@@ -39,7 +40,7 @@ function Mapa() {
           onPaneClick={() => setSelecionado(null)}
           nodesConnectable={false}
           deleteKeyCode={null}
-          forceColorMode="light"
+          forceColorMode={tema === 'escuro' ? 'dark' : 'light'}
           minZoom={0.2}
           fitView
         >

@@ -48,6 +48,30 @@
   --altura-navegacao: 0px;
 }
 
+/* Tema escuro: só troca as cores (ver hooks/useTema.ts) */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --cor-fundo: #111417;
+  --cor-superficie: #191d21;
+  --cor-superficie-alta: #23282e;
+  --cor-grupo: #ffffff08;
+  --cor-borda: #2c3238;
+  --cor-borda-forte: #414952;
+  --cor-texto: #e5e7eb;
+  --cor-texto-suave: #9ca3af;
+  --cor-destaque: #2fb67c;
+  --cor-destaque-hover: #4cca93;
+  --cor-destaque-fundo: #17352a;
+  --cor-sobre-destaque: #06150f;
+  --cor-ok: #4ade80;
+  --cor-ok-fundo: #4ade801f;
+  --cor-alerta: #facc15;
+  --cor-erro: #f87171;
+  --cor-erro-fundo: #f871711f;
+  --sombra: 0 1px 2px #00000052, 0 2px 8px #00000052;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -159,19 +183,20 @@ select:disabled {
 }
 
 .barra-lateral-marca {
+  margin-right: auto; /* os botões ficam juntos, à direita */
   padding: 0 var(--espaco-3);
   font-size: var(--texto-g);
   font-weight: 700;
 }
 
-.barra-lateral .barra-lateral-recolher {
+.barra-lateral .barra-lateral-acao {
   display: flex;
   padding: var(--espaco-1);
   background: transparent;
   color: var(--cor-texto-suave);
 }
 
-.barra-lateral .barra-lateral-recolher:hover {
+.barra-lateral .barra-lateral-acao:hover {
   background: var(--cor-superficie-alta);
   color: var(--cor-texto);
 }

@@ -17,9 +17,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Lê as conversas que o Claude Code salva em:
+ * Histórico de conversas da barra lateral.
+ * - Modos com Claude: lê o que o Claude Code salva em
  *   ~/.claude/projects/<pasta-do-modo-codificada>/<id-da-sessao>.jsonl
- * Cada linha do arquivo é um evento JSON (pergunta, resposta, uso de ferramenta...).
+ * - Modos com Antigravity: lê o histórico que o próprio Jarvis guarda (ConversasJarvis).
  */
 @RestController
 @RequestMapping("/api/sessoes")
@@ -27,10 +28,12 @@ public class HistoricoController {
 
     private final JarvisConfig config;
     private final ObjectMapper json;
+    private final ConversasJarvis conversas;
 
-    public HistoricoController(JarvisConfig config, ObjectMapper json) {
+    public HistoricoController(JarvisConfig config, ObjectMapper json, ConversasJarvis conversas) {
         this.config = config;
         this.json = json;
+        this.conversas = conversas;
     }
 
     public record Sessao(String id, String titulo, Instant atualizadaEm) {}
@@ -39,6 +42,8 @@ public class HistoricoController {
 
     @GetMapping
     public List<Sessao> listar(@RequestParam String modo) throws IOException {
+        if (config.modo(modo).antigravity()) return conversas.listar(modo);
+
         Path pasta = pastaDasSessoes(modo);
         if (!Files.isDirectory(pasta)) return List.of();
 
@@ -56,6 +61,8 @@ public class HistoricoController {
     public List<Mensagem> mensagens(@PathVariable String id, @RequestParam String modo) throws IOException {
         // só aceita ids no formato esperado: impede ler arquivos fora da pasta
         if (!id.matches("[a-zA-Z0-9-]+")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+
+        if (config.modo(modo).antigravity()) return conversas.mensagens(modo, id);
 
         Path arquivo = pastaDasSessoes(modo).resolve(id + ".jsonl");
         if (!Files.exists(arquivo)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);

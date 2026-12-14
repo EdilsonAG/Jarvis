@@ -12,3 +12,5 @@
 # Logs
 *.log
 apps/*/
+
+ferramentas/youtube/.venv/

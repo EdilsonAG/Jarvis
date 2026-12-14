@@ -2,12 +2,66 @@ import type { Node } from '@xyflow/react'
 
 export type Papel = 'user' | 'assistant'
 export type Modo = string
-export type Pagina = 'chat' | 'servidores' | 'mapa' | 'apps'
+export type Pagina = 'chat' | 'servidores' | 'mapa' | 'apps' | 'producao'
+export type Tema = 'claro' | 'escuro'
+
+export interface VideoProducao {
+  caminho: string
+  nome: string
+  tamanho: number // em bytes
+  criadoEm: string
+}
+
+export type EtapaPedido = 'pedidos' | 'em_andamento' | 'concluidos'
+
+export interface PedidoFila {
+  arquivo: string
+  etapa: EtapaPedido
+  atualizadoEm: string
+}
+
+export interface ProjetoProducao {
+  nome: string
+  videos: VideoProducao[]
+  fila: PedidoFila[]
+}
+
+// Um vídeo na tela, juntando os arquivos das versões dele
+export interface VideoAgrupado {
+  chave: string // caminho sem extensão e sem o final da versão
+  nome: string
+  principal: VideoProducao
+  versoes: { rotulo: string; arquivo: VideoProducao }[]
+}
+
+export interface PastaVideos {
+  pasta: string
+  titulo: string
+  videos: VideoAgrupado[]
+}
+
+export type ProjetoAgrupado = Omit<ProjetoProducao, 'videos'> & { pastas: PastaVideos[] }
+
+// O que o App pode pedir ao Chat
+export interface ControleChat {
+  abrirModo: (modo: Modo) => void
+}
 
 export interface Mensagem {
   papel: Papel
   texto: string
   ferramentas: string[]
+  imagens?: string[] // URLs locais das imagens enviadas
+}
+
+// Imagem escolhida no chat, antes de subir
+export interface Anexo {
+  arquivo: File
+  url: string // URL local, para a miniatura
+}
+
+export interface RespostaAnexo {
+  caminho: string
 }
 
 // Conversa salva, como aparece no histórico
