@@ -1,0 +1,32 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "portal-frontend/**"
+      - "portal-backend/**"
+      - "infra/producao/**"
+  workflow_dispatch:        # botão "Run workflow" para fazer deploy na mão
+
+concurrency: deploy         # nunca dois deploys ao mesmo tempo
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atualiza e sobe o Jarvis na Oracle
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          command_timeout: 30m
+          script: |
+            set -e
+            cd ~/jarvis
+            git pull --ff-only
+            cd infra/producao
+            sudo docker compose up -d --build
+            sudo docker image prune -f
