@@ -16,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
+/** ggg
  * Histórico de conversas da barra lateral.
  * - Modos com Claude: lê o que o Claude Code salva em
  *   ~/.claude/projects/<pasta-do-modo-codificada>/<id-da-sessao>.jsonl
