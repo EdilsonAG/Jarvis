@@ -7,6 +7,7 @@ on:
       - "portal-frontend/**"
       - "portal-backend/**"
       - "infra/producao/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:        # botão "Run workflow" para fazer deploy na mão
 
 concurrency: deploy         # nunca dois deploys ao mesmo tempo
@@ -15,6 +16,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # temporário: mostra as impressões digitais que o GitHub enxerga no servidor
+      - name: Diagnóstico da chave do servidor
+        run: ssh-keyscan ${{ secrets.SSH_HOST }} 2>/dev/null | ssh-keygen -lf -
+
       - name: Atualiza e sobe o Jarvis na Oracle
         uses: appleboy/ssh-action@v1.2.0
         with:
