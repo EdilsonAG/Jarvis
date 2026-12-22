@@ -144,11 +144,14 @@ def postar(canal, caminho_pedido):
     youtube = conectar(canal)
     print(f"Canal: {nome_do_canal(youtube)}")
 
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
+    # decisões do dono: sem IA realista e sem promoção paga (o pedido pode mudar)
+    status = {
+        "privacyStatus": "private",
+        "selfDeclaredMadeForKids": False,
+        "containsSyntheticMedia": pedido.get("conteudo_sintetico", False),
+    }
     if pedido.get("publicar_em"):
         status["publishAt"] = pedido["publicar_em"]  # ex: 2026-12-15T18:30:00-03:00
-    if "conteudo_sintetico" in pedido:
-        status["containsSyntheticMedia"] = pedido["conteudo_sintetico"]
 
     idioma = pedido.get("idioma", "pt-BR")
     corpo = {
@@ -161,10 +164,14 @@ def postar(canal, caminho_pedido):
             "defaultAudioLanguage": idioma,
         },
         "status": status,
+        "paidProductPlacementDetails": {
+            "hasPaidProductPlacement": pedido.get("promocao_paga", False),
+        },
     }
 
     midia = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True)
-    envio = youtube.videos().insert(part="snippet,status", body=corpo, media_body=midia)
+    envio = youtube.videos().insert(
+        part="snippet,status,paidProductPlacementDetails", body=corpo, media_body=midia)
     resposta = None
     while resposta is None:
         progresso, resposta = envio.next_chunk()
