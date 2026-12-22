@@ -12,12 +12,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 @RestController
 @RequestMapping("/api/chat")
 public class ChatController {
+
+    // envia um comentário SSE a cada 25 s: a Cloudflare corta conexões paradas por 100 s
+    private static final ScheduledExecutorService BATIMENTO = Executors.newSingleThreadScheduledExecutor();
 
     private final String claudeCli;
     private final String agyCli;
@@ -43,20 +51,35 @@ public class ChatController {
     public SseEmitter chat(@RequestBody Pergunta pergunta) {
         JarvisConfig.Modo modo = config.modo(pergunta.modo()); // modo inválido → 400 antes de começar
         SseEmitter emitter = new SseEmitter(0L);
+        AtomicReference<Process> agenteAtual = new AtomicReference<>();
+
+        // "sinal de vida": uma linha de comentário (":ping"), que o chat ignora
+        ScheduledFuture<?> batimento = BATIMENTO.scheduleAtFixedRate(() -> {
+            try {
+                emitter.send(SseEmitter.event().comment("ping"));
+            } catch (Exception ignorado) {
+                // conexão já fechada: o encerrar() cancela o batimento
+            }
+        }, 25, 25, TimeUnit.SECONDS);
+
+        // ao terminar, por qualquer motivo (fim normal, aba fechada, erro): para o batimento e o agente
+        Runnable encerrar = () -> {
+            batimento.cancel(false);
+            Process agente = agenteAtual.get();
+            if (agente != null) agente.destroy();
+        };
+        emitter.onCompletion(encerrar);
+        emitter.onTimeout(encerrar);
+        emitter.onError(e -> encerrar.run());
 
         Thread.startVirtualThread(() -> {
-            Process agente = null;
             try {
-                agente = new ProcessBuilder(comando(modo, pergunta))
+                Process agente = new ProcessBuilder(comando(modo, pergunta))
                         .directory(modo.diretorio())
                         .start();
+                agenteAtual.set(agente);
 
-                // aba fechada ou recarregada → encerra o agente
-                Process processo = agente;
-                emitter.onError(e -> processo.destroy());
-                emitter.onCompletion(processo::destroy);
-
-                CompletableFuture<String> erros = CompletableFuture.supplyAsync(() -> lerTudo(processo.getErrorStream()));
+                CompletableFuture<String> erros = CompletableFuture.supplyAsync(() -> lerTudo(agente.getErrorStream()));
 
                 // Claude recebe a pergunta pelo stdin; o agy recebe no próprio comando
                 try (OutputStream entrada = agente.getOutputStream()) {
@@ -94,7 +117,7 @@ public class ChatController {
 
                 emitter.complete();
             } catch (Exception e) {
-                if (agente != null) agente.destroy();
+                encerrar.run();
                 emitter.completeWithError(e);
             }
         });
