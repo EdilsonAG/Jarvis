@@ -34,5 +34,12 @@ services:
       - traefik.http.routers.api.rule=(Host(`jarvis.bytefire.com.br`) || Host(`localhost`)) && PathPrefix(`/api`)
       - traefik.http.services.api.loadbalancer.server.port=8081
 
+    cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+
 volumes:
   claude-login:
