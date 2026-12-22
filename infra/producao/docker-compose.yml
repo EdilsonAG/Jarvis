@@ -8,7 +8,7 @@ services:
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
     ports:
-      - "127.0.0.1:8088:80"   # só dentro da máquina: a internet entra depois, pelo túnel  # só dentro da máquina: a internet entra depois, pelo túnel
+      - "127.0.0.1:8088:80"   # só dentro da máquina: a internet entra pelo túnel
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
@@ -34,7 +34,7 @@ services:
       - traefik.http.routers.api.rule=(Host(`jarvis.bytefire.com.br`) || Host(`localhost`)) && PathPrefix(`/api`)
       - traefik.http.services.api.loadbalancer.server.port=8081
 
-    cloudflared:
+  cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate run
