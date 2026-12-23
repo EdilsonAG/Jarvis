@@ -47,6 +47,7 @@ public class AnexoController {
         Files.createDirectories(pasta);
         arquivo.transferTo(pasta.resolve(nome));
 
-        return new Anexo(".jarvis/anexos/" + nome);
+        // caminho completo: com o relativo, o agente completava com a raiz do repositório e a leitura era bloqueada
+        return new Anexo(pasta.resolve(nome).toAbsolutePath().toString());
     }
 }

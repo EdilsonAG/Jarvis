@@ -11,6 +11,7 @@ services:
       - "127.0.0.1:8088:80"   # só dentro da máquina: a internet entra pelo túnel
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [default, jarvis] 
 
   frontend:
     build: ../../portal-frontend
@@ -43,3 +44,7 @@ services:
 
 volumes:
   claude-login:
+
+networks:
+  jarvis:
+    external: true
