@@ -81,9 +81,9 @@ public class ChatController {
 
                 CompletableFuture<String> erros = CompletableFuture.supplyAsync(() -> lerTudo(agente.getErrorStream()));
 
-                // Claude recebe a pergunta pelo stdin; o agy recebe no próprio comando
+                // a pergunta vai pelo stdin: como argumento, as aspas do texto quebravam o comando no Windows
                 try (OutputStream entrada = agente.getOutputStream()) {
-                    if (!modo.antigravity()) entrada.write(pergunta.mensagem().getBytes(UTF_8));
+                    entrada.write(pergunta.mensagem().getBytes(UTF_8));
                 }
 
                 TradutorAgy tradutor = modo.antigravity() ? new TradutorAgy(json) : null;
@@ -130,7 +130,7 @@ public class ChatController {
         List<String> comando = new ArrayList<>();
 
         if (modo.antigravity()) {
-            comando.addAll(List.of(agyCli, "-p", pergunta.mensagem(), "--output-format", "stream-json",
+            comando.addAll(List.of(agyCli, "--output-format", "stream-json",
                     "--mode", "accept-edits",
                     "--disable-slash-commands",
                     "--settings", ".agent/jarvis-permissoes.json"));

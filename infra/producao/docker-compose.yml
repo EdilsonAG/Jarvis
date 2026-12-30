@@ -35,6 +35,40 @@ services:
       - traefik.http.routers.api.rule=(Host(`jarvis.bytefire.com.br`) || Host(`localhost`)) && PathPrefix(`/api`)
       - traefik.http.services.api.loadbalancer.server.port=8081
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: start
+    depends_on: [keycloak-db]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_BANCO_SENHA:?falta KC_BANCO_SENHA no .env}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?falta KC_ADMIN_PASSWORD no .env}
+      KC_HOSTNAME: https://auth.bytefire.com.br
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"   # o backend acessa por keycloak:8080
+      KC_HTTP_ENABLED: "true"                   # o HTTPS termina na Cloudflare
+      KC_PROXY_HEADERS: xforwarded
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=jarvis
+      - traefik.http.routers.keycloak.rule=Host(`auth.bytefire.com.br`)
+      - traefik.http.services.keycloak.loadbalancer.server.port=8080
+    networks: [default, jarvis]
+
+  # nome próprio: na rede "jarvis" já existe o "db" do Cavalgadas
+  keycloak-db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KC_BANCO_SENHA:?falta KC_BANCO_SENHA no .env}
+    volumes:
+      - keycloak-dados:/var/lib/postgresql/data
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
@@ -44,6 +78,7 @@ services:
 
 volumes:
   claude-login:
+  keycloak-dados:
 
 networks:
   jarvis:
