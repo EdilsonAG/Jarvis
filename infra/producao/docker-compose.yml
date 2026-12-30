@@ -40,6 +40,8 @@ services:
     restart: unless-stopped
     command: start
     depends_on: [keycloak-db]
+    ports:
+      - "127.0.0.1:8180:8080"   # painel pelo túnel SSH; só o próprio servidor alcança
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
@@ -48,6 +50,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?falta KC_ADMIN_PASSWORD no .env}
       KC_HOSTNAME: https://auth.bytefire.com.br
+      KC_HOSTNAME_ADMIN: http://localhost:8180  # painel de administração
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"   # o backend acessa por keycloak:8080
       KC_HTTP_ENABLED: "true"                   # o HTTPS termina na Cloudflare
       KC_PROXY_HEADERS: xforwarded
